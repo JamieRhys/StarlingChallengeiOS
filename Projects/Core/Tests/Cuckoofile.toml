@@ -4,6 +4,7 @@ output = "GeneratedMocks.swift"
 testableImports = ["Core"]
 sources = [
     "../Sources/Utils/Configuration/ConfigurationProtocol.swift",
+    "../Sources/Utils/Configuration/BundleTypeProtocol.swift",
 ]
 
 [modules.Core.options]
