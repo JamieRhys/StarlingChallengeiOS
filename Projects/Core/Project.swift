@@ -13,12 +13,11 @@ let project = Project(
             sources: ["Sources/**"],
             scripts: [
                 CuckooScript.run(
-                    moduleName: "Core",
-//                    sources: "${SRCROOT}/Projects/Core/Sources",
-//                    output: "${SRCROOT}/Projects/Core/Tests/GeneratedMocks"
+                    moduleName: "Core"
                 )
             ],
             dependencies: [
+                .external(name: "Alamofire"),
                 .external(name: "Cuckoo"),
             ],
         ),
