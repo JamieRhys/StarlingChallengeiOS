@@ -86,12 +86,12 @@ enum Configuration {
     /// }
     /// ```
     static func value<T>(for key: String) throws -> T where T: LosslessStringConvertible {
-        try value(for: key, in: .main)
+        try value(for: key, in: Bundle.main)
     }
     
-    static func value<T>(for key: String, in bundle: Bundle) throws -> T where T: LosslessStringConvertible {
+    static func value<T>(for key: String, in bundle: BundleTypeProtocol) throws -> T where T: LosslessStringConvertible {
         // Attempt to retrieve value from Info.plist
-        guard let object = Bundle.main.object(forInfoDictionaryKey: key) else {
+        guard let object = bundle.object(forInfoDictionaryKey: key) else {
             throw Error.missingKey
         }
         
