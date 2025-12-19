@@ -5,6 +5,7 @@ testableImports = ["Core"]
 sources = [
     "../Sources/Utils/Configuration/ConfigurationProtocol.swift",
     "../Sources/Utils/Configuration/BundleTypeProtocol.swift",
+    "../Sources/Data/Remote/Client/NetworkClientProtocol.swift"
 ]
 
 [modules.Core.options]
