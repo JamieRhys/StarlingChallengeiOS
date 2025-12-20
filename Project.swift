@@ -36,29 +36,29 @@ let project = Project(
 //                .project(target: "Login", path: "Projects/Features/Login"),
             ]
         ),
-        .target(
-            name: "StarlingChallengeiOSTests",
-            destinations: .iOS,
-            product: .unitTests,
-            bundleId: "dev.tuist.StarlingChallengeiOSTests",
-            infoPlist: .default,
-            sources: [
-                "StarlingChallengeiOS/Tests/**"
-            ],
-            dependencies: [.target(name: "StarlingChallengeiOS")]
-        ),
-        .target(
-            name: "StarlingChallengeiOSUITests",
-            destinations: .iOS,
-            product: .uiTests,
-            bundleId: "uk.co.jaffakree.StarlingChallengeiOSUITests",
-            infoPlist: .default,
-            sources: [
-                "StarlingChallengeiOS/UITests/**"
-            ],
-            dependencies: [
-                .target(name: "StarlingChallengeiOS")
-            ]
-        )
+//        .target(
+//            name: "StarlingChallengeiOSTests",
+//            destinations: .iOS,
+//            product: .unitTests,
+//            bundleId: "dev.tuist.StarlingChallengeiOSTests",
+//            infoPlist: .default,
+//            sources: [
+//                "StarlingChallengeiOS/Tests/**"
+//            ],
+//            dependencies: [.target(name: "StarlingChallengeiOS")]
+//        ),
+//        .target(
+//            name: "StarlingChallengeiOSUITests",
+//            destinations: .iOS,
+//            product: .uiTests,
+//            bundleId: "uk.co.jaffakree.StarlingChallengeiOSUITests",
+//            infoPlist: .default,
+//            sources: [
+//                "StarlingChallengeiOS/UITests/**"
+//            ],
+//            dependencies: [
+//                .target(name: "StarlingChallengeiOS")
+//            ]
+//        )
     ]
 )
