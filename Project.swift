@@ -30,7 +30,7 @@ let project = Project(
             ],
             dependencies: [
                 .project(target: "Core", path: "Projects/Core"),
-                .project(target: "DesignSystem", path: "Projects/DesignSystem"),
+//                .project(target: "DesignSystem", path: "Projects/DesignSystem"),
 //                .project(target: "AccountDetails", path: "Projects/Features/AccountDetails"),
 //                .project(target: "Home", path: "Projects/Features/Home"),
 //                .project(target: "Login", path: "Projects/Features/Login"),
