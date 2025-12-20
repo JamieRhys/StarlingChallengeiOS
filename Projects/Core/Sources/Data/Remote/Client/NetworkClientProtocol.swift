@@ -14,7 +14,7 @@ import Foundation
 /// network requests and decoding responses into strongly typed models.
 /// It's intended to be implemented by the concrete networking layers and
 /// mocked in unit tests.
-protocol NetworkClientProtocol {
+public protocol NetworkClientProtocol {
     
     /// Executes the HTTP request and decodes the response into the specified type on success,
     /// or decode the failure into a usable error.
@@ -33,6 +33,6 @@ protocol NetworkClientProtocol {
         headers: HTTPHeaders?,
         method: HTTPMethod,
         type: T.Type,
-        completion: @escaping (Result<T, Error>) -> Void,
+        completion: @escaping (Result<T, ApiErrors>) -> Void,
     )
 }
