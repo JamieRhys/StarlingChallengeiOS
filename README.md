@@ -1,10 +1,15 @@
 # StarlingChallengeiOS
 
-## About the project
+### Table of Contents
 
-StarlingChallengeiOS is a demo application that digests the API provided by Starling Bank and display an easy to use interface. It will initially allow the user to use a "Round-Up" feature that is actually present in the Starling Bank app. More on this later.
+1. [About the Project](about-the-project)
+2. [Built Using](built-using)
 
-## Built using
+### About the Project
+
+`StarlingChallengeiOS` is a demo application that digests the API provided by Starling Bank and display an easy to use interface. It will initially allow the user to use a "Round-Up" feature that is actually present in the Starling Bank app. More on this later.
+
+### Built Using
 
 - This project uses Swift as its main language along with UIKit for defining and building the user interface and SnapKit to manage the UI constraints.
 - The API it uses is provided by Starling Bank [here](https://developer.starlingbank.com/docs). This API allows us to consume and show financial information relating to a user if they hold a BCA/JCA/STA or PCA with Starling Bank.
@@ -13,7 +18,7 @@ StarlingChallengeiOS is a demo application that digests the API provided by Star
 - For persistence, I am using [RealmSwift](https://github.com/realm/realm-swift). This is an industry standard library maintained by MongoDB, and is a "Mobile database that runs directly inside phones, tables or wearables".
 - For testing, I'm using the standard XCTest as the main library and [Cuckoo](https://github.com/Brightify/Cuckoo) as the mocking library to make testing easier and more controllable.
 
-## Getting Started
+### Getting Started
 
 This project is designed for iOS and has been created using MacOS. As such a MacOS laptop is necessary to build and run the project.
 
