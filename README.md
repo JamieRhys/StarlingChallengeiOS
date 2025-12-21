@@ -2,8 +2,8 @@
 
 ### Table of Contents
 
-1. [About the Project](about-the-project)
-2. [Built Using](built-using)
+1. [About the Project](#about-the-project)
+2. [Built Using](#built-using)
 
 ### About the Project
 
