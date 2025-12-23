@@ -3,7 +3,6 @@ output = "GeneratedMocks.swift"
 [modules.Core]
 testableImports = ["Core"]
 sources = [
-    "../Sources/Utils/Configuration/BundleTypeProtocol.swift",
     "../Sources/Utils/Configuration/ConfigurationProtocol.swift",
     "../Sources/Data/Remote/Client/NetworkClientProtocol.swift",
     "../Sources/Data/Remote/Client/SessionProtocol.swift",
