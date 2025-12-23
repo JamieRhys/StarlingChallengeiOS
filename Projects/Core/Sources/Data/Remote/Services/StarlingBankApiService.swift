@@ -25,6 +25,25 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         self.networkClient = networkClient
     }
     
+    public func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) async {
+        networkClient.request(
+            url: baseURL.appendingPathComponent("account-holder"),
+            headers: ["Authorization" : authorisationHeader],
+            method: .get,
+            type: AccountHolderDto.self,
+            completion: { result in
+                switch result {
+                    case .success(let accountHolderDto):
+                        Logger.statistics.info("Individual data fetched successfully.")
+                        completion(.success(accountHolderDto))
+                    case .failure(let error):
+                        Logger.statistics.error("Failed to fetch individual: \(error)")
+                        completion(.failure(error))
+                }
+            },
+        )
+    }
+    
     public func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) async {
         networkClient.request(
             url: baseURL.appendingPathComponent("account-holder/individual"),
