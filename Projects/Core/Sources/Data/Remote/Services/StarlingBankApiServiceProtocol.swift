@@ -15,6 +15,15 @@ import Foundation
 /// It's also intended to be used for unit tests.
 protocol StarlingBankApiServiceProtocol {
     
+    /// Fetches the account holder information including the account type they hold as well as the uid
+    ///
+    /// This function performs asynchronously to retrieve details of the account holder and attemtps to
+    /// decode the result via the completion handler.
+    ///
+    /// - Parameter completion: The completion handler called with either the decoded
+    /// `AccountHolderDto` or an error if the request fails.
+    func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) async
+    
     /// Fetches the currently authenticated individual information.
     ///
     /// This function performs asynchronously to retrieve  details of the authenticated

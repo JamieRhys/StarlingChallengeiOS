@@ -30,9 +30,67 @@ final class StarlingBankApiServiceTests: XCTestCase {
         mockNetworkClient = nil
     }
     
-// MARK: Tests
+// MARK: - Tests
     
-    // MARK: Fetch Individual
+    // Fetch Account Holder
+    
+    func test_fetchAccountHolder_whenSuccessResponse_thenAccountHolderDtoReturned() async {
+        // Setup
+        let expected = AccountHolderDto(
+            accountHolderUid: UUID().uuidString,
+            accountHolderType: "Primary"
+        )
+        
+        stub(mockNetworkClient) { stub in
+            when(stub.request(
+                url: any(),
+                headers: any(),
+                method: equal(to: .get),
+                type: any(),
+                completion: any()
+            )).then { _, _, _, _, completion in
+                completion(.success(expected))
+            }
+        }
+        
+        // When, Then and Verify
+        await sut.fetchAccountHolder { result in
+            switch result {
+                case .success(let actual):
+                    XCTAssertEqual(actual, expected)
+                case .failure(let error):
+                    XCTFail("Expected to success. Got error: \(error)")
+            }
+        }
+    }
+    
+    func test_fetchAccountHolder_whenFailureResponse_thenErrorReturned() async {
+        // Setup
+        let expected = ApiErrors.unauthorised
+        stub(mockNetworkClient) { stub in
+            when(stub.request(
+                url: any(),
+                headers: any(),
+                method: any(),
+                type: any(AccountHolderDto.Type.self),
+                completion: any())
+            ).then { _, _, _, _, completion in
+                completion(.failure(expected))
+            }
+        }
+        
+        // When, then and Verify
+        await sut.fetchAccountHolder { result in
+            switch result {
+                case .success(_):
+                    XCTFail("Expected to fail. Got success instead")
+                case .failure(let actual):
+                    XCTAssertEqual(actual, expected)
+            }
+        }
+    }
+    
+    // Fetch Individual
     
     func test_fetchIndividual_whenSuccessResponse_thenIndividualDtoReturned() async {
         // Setup
@@ -46,7 +104,13 @@ final class StarlingBankApiServiceTests: XCTestCase {
         )
 
         stub(mockNetworkClient) { stub in
-            when(stub.request(url: any(), headers: any(), method: equal(to: .get), type: any(), completion: any())).then { _, _, _, _, completion in
+            when(stub.request(
+                url: any(),
+                headers: any(),
+                method: equal(to: .get),
+                type: any(),
+                completion: any()
+            )).then { _, _, _, _, completion in
                 completion(.success(expected))
             }
         }
