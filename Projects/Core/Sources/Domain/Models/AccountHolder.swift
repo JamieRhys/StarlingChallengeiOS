@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct Individual {
+public struct AccountHolder {
     public var uuid: UUID
     public let title: String?
     public let firstName: String?
@@ -15,4 +15,6 @@ public struct Individual {
     public let dateOfBirth: Date?
     public let email: String?
     public let phone: String?
+    public let accountHolderUid: UUID?
+    
 }
