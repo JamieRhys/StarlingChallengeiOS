@@ -8,13 +8,12 @@
 import Foundation
 
 public struct AccountHolder {
-    public var uuid: UUID
-    public let title: String?
-    public let firstName: String?
-    public let lastName: String?
-    public let dateOfBirth: Date?
-    public let email: String?
-    public let phone: String?
-    public let accountHolderUid: UUID?
-    
+    public let uuid: UUID
+    public let title: String
+    public let firstName: String
+    public let lastName: String
+    public let dateOfBirth: Date
+    public let email: String
+    public let phone: String
+    public let accountType: AccountHolderType
 }
