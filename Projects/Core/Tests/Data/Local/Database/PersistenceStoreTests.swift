@@ -30,17 +30,15 @@ final class PersistenceStoreTests: XCTestCase {
     
     func test_saveAndFetch_successfullyPersistsObject() throws {
         // Setup
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-    
         let expected = RealmAccountHolder(
             uuid: UUID(),
             title: "Mr",
             firstName: "Joe",
             lastName: "Bloggs",
-            dateOfBirth: dateFormatter.date(from: "1993-06-02"),
+            dateOfBirth: dateFormatter.date(from: "1993-06-02")!,
             email: "joe.bloggs@example.com",
             phone: "07900000001",
+            accountType: AccountHolderType.individual.rawValue,
         )
         
         // When
@@ -53,36 +51,36 @@ final class PersistenceStoreTests: XCTestCase {
     
     func test_saveBulkAndFetch_successfullyPersistsObjects() throws {
         // Setup
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        
         let expected = [
             RealmAccountHolder(
                 uuid: UUID(),
                 title: "Mr",
                 firstName: "Joe",
                 lastName: "Bloggs",
-                dateOfBirth: dateFormatter.date(from: "1993-06-02"),
+                dateOfBirth: dateFormatter.date(from: "1993-06-02")!,
                 email: "joe.bloggs@example.com",
                 phone: "07900000001",
+                accountType: AccountHolderType.individual.rawValue,
             ),
             RealmAccountHolder(
                 uuid: UUID(),
                 title: "Mrs",
                 firstName: "Janet",
                 lastName: "Bloggs",
-                dateOfBirth: dateFormatter.date(from: "1994-06-02"),
+                dateOfBirth: dateFormatter.date(from: "1994-06-02")!,
                 email: "janet.bloggs@example.com",
                 phone: "07900000001",
+                accountType: AccountHolderType.individual.rawValue,
             ),
             RealmAccountHolder(
                 uuid: UUID(),
                 title: "Mr",
                 firstName: "James",
                 lastName: "Bloggs",
-                dateOfBirth: dateFormatter.date(from: "2015-06-02"),
+                dateOfBirth: dateFormatter.date(from: "2015-06-02")!,
                 email: "james.bloggs@example.com",
                 phone: "07900000001",
+                accountType: AccountHolderType.individual.rawValue,
             ),
         ]
         
