@@ -14,26 +14,30 @@ public class RealmAccountHolder: Object {
     /// endpoint and is assigned from `accountHolderUid`.
     @Persisted(primaryKey: true) public var uuid: UUID
     /// The persons title (e.g. Mr, Miss, Mrs, Dr, etc).
-    @Persisted public var title: String?
+    @Persisted public var title: String
     /// The persons first name
-    @Persisted public var firstName: String?
+    @Persisted public var firstName: String
     /// The persons last name
-    @Persisted public var lastName: String?
+    @Persisted public var lastName: String
     /// The persons date of birth as a `Date` type
-    @Persisted public var dateOfBirth: Date?
+    @Persisted public var dateOfBirth: Date
     /// The persons email address.
-    @Persisted public var email: String?
+    @Persisted public var email: String
     /// The persons mobile phone number.
-    @Persisted public var phone: String?
+    @Persisted public var phone: String
+    /// The type of account the individual holds with the bank as its
+    /// ordinal value.
+    @Persisted public var accountType: Int
     
     public convenience init(
         uuid: UUID,
-        title: String?,
-        firstName: String?,
-        lastName: String?,
-        dateOfBirth: Date?,
-        email: String?,
-        phone: String?
+        title: String,
+        firstName: String,
+        lastName: String,
+        dateOfBirth: Date,
+        email: String,
+        phone: String,
+        accountType: Int,
     ) {
         self.init()
         self.title = title
@@ -42,5 +46,6 @@ public class RealmAccountHolder: Object {
         self.dateOfBirth = dateOfBirth
         self.email = email
         self.phone = phone
+        self.accountType = accountType
     }
 }

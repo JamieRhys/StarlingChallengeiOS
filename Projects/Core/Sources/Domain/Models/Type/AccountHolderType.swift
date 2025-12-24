@@ -7,7 +7,7 @@
 
 import Foundation
 
-public enum AccountHolderType {
+public enum AccountHolderType: Int, CaseIterable {
     case individual
     case business
     case soleTrader
