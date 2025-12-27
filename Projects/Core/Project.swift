@@ -37,6 +37,7 @@ let project = Project(
                 .external(name: "RealmSwift"),
                 .external(name: "Realm"),
                 ProjectDescription.TargetDependency.xctest,
+                .target(name: "Core"),
             ],
         ),
     ],

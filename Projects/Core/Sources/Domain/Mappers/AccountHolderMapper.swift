@@ -94,4 +94,21 @@ public struct AccountHolderMapper {
             accountType: accountType
         )
     }
+    
+    /// Transforms the `AccountHolder` domain object into a `PersistenceStore` object.
+    ///
+    /// - Parameter object: The domain  object to be converted.
+    /// - Returns: A validated `PersistenceStore` object model.
+    public static func toPersistence(object: AccountHolder) -> RealmAccountHolder {
+        return RealmAccountHolder(
+            uuid: object.uuid,
+            title: object.title,
+            firstName: object.firstName,
+            lastName: object.lastName,
+            dateOfBirth: object.dateOfBirth,
+            email: object.email,
+            phone: object.phone,
+            accountType: object.accountType.rawValue
+        )
+    }
 }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct AccountHolder {
+public struct AccountHolder: Equatable {
     public let uuid: UUID
     public let title: String
     public let firstName: String
