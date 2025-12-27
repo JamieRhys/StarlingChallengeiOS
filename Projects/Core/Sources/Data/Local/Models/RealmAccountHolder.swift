@@ -40,6 +40,7 @@ public class RealmAccountHolder: Object {
         accountType: Int,
     ) {
         self.init()
+        self.uuid = uuid
         self.title = title
         self.firstName = firstName
         self.lastName = lastName
