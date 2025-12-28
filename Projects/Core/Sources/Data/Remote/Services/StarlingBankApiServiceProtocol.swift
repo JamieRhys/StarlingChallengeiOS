@@ -13,7 +13,7 @@ import Foundation
 /// Starling Bank API. It abstracts away networking, endpoints and decoding details.
 ///
 /// It's also intended to be used for unit tests.
-protocol StarlingBankApiServiceProtocol {
+public protocol StarlingBankApiServiceProtocol {
     
     /// Fetches the account holder information including the account type they hold as well as the uid
     ///
