@@ -9,24 +9,30 @@ import UIKit
 import Core
 import OSLog
 
+/// The root coordinator to control the overall navigation flow for the application.
+///
+/// This will delegate the `UINavigationController` to its child coordinators as needed.
 final class MainCoordinator: CoordinatorProtocol {
     var childCoordinators = [CoordinatorProtocol]()
     
     var navController: UINavigationController
     
-    private let networkClient: NetworkClientProtocol
     private let starlingApiService: StarlingBankApiServiceProtocol
     private let persistenceStore: PersistenceStoreProtocol
     
+    /// Initialiser for `MainCoordinator`.
+    ///
+    /// - Parameters:
+    ///     - navController: A requried implementation of `UINavigationController`.
+    ///     - starlingApiService: An optional instantiation of `StarlingApiServiceProtocol`. Provided to allow for testing in the future.
+    ///     - persistenceStore: An optional instantiation of `PersistenceStoreProtocol`. Provided to allow for testing in the future.
     init(
         navController: UINavigationController,
-        networkClient: NetworkClientProtocol = NetworkClient(),
         starlingApiService: StarlingBankApiServiceProtocol = StarlingBankApiService(networkClient: NetworkClient()),
         persistenceStore: PersistenceStoreProtocol = PersistenceStore(),
     ) {
         self.navController = navController
         
-        self.networkClient = networkClient
         self.starlingApiService = starlingApiService
         self.persistenceStore = persistenceStore
     }
