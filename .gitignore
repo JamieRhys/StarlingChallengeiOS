@@ -71,3 +71,4 @@ Projects/Features/AccountDetails/AccountDetails.xcodeproj
 Projects/Features/Home/Home.xcodeproj
 Projects/Features/Login/Login.xcodeproj
 Projects/Core/Tests/GeneratedMocks.swift
+Projects/Features/Home/Tests/GeneratedMocks.swift
