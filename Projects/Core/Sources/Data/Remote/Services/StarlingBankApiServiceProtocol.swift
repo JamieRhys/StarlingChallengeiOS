@@ -22,7 +22,7 @@ public protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `AccountHolderDto` or an error if the request fails.
-    func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) async
+    func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void)
     
     /// Fetches the currently authenticated individual information.
     ///
@@ -31,5 +31,5 @@ public protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `IndividualDto` or an error if the request fails.
-    func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) async
+    func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void)
 }

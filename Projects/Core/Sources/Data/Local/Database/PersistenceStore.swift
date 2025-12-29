@@ -18,6 +18,10 @@ public final class PersistenceStore: PersistenceStoreProtocol {
     /// - Parameter configuration: A customer `Realm.Configuration` configuration.
     public init(configuration: Realm.Configuration = .defaultConfiguration) {
         self.configuration = configuration
+        
+        // Used for debug purposes only. This is used to find the Realm file located on the test device
+        // so that it can be viewed in Realm Studio and verified.
+        Logger.statistics.debug("Realm Path: \(Realm.Configuration.defaultConfiguration.fileURL!)")
     }
     
     /// Attempts to get the current instance of `Realm` and provides it to the calling function. It uses the passed

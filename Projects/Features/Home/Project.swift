@@ -12,9 +12,11 @@ let project = Project(
             sources: ["Sources/**"],
             resources: ["Resources/**"],
             dependencies: [
-//                .external(name: "RxSwift"),
-//                .external(name: "RxCocoa"),
-//                .external(name: "SnapKit"),
+                .project(target: "Core", path: "../../Core"),
+                .external(name: "Realm"),
+                .external(name: "RxSwift"),
+                .external(name: "RxCocoa"),
+                .external(name: "SnapKit"),
             ],
         ),
         .target(
@@ -26,9 +28,10 @@ let project = Project(
             sources: ["Tests/**"],
             dependencies: [
                 .target(name: "Home"),
-//                .external(name: "Cuckoo"),
-//                .external(name: "RxTest"),
-//                .external(name: "RxBlocking"),
+                .project(target: "Core", path: "../../Core"),
+                .external(name: "Cuckoo"),
+                .external(name: "RxTest"),
+                .external(name: "RxBlocking"),
                 ProjectDescription.TargetDependency.xctest
             ],
         ),
