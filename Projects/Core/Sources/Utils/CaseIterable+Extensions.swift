@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension CaseIterable {
+public extension CaseIterable {
     static func from(string: String) -> Self? { Self.allCases.first { string.lowercased() == "\($0)" } }
     func toString() -> String { return "\(self)" }
 }
