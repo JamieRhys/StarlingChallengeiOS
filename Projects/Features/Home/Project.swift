@@ -1,4 +1,5 @@
 import ProjectDescription
+import ProjectDescriptionHelpers
 
 let project = Project(
     name: "Home",
@@ -11,6 +12,11 @@ let project = Project(
             infoPlist: .default,
             sources: ["Sources/**"],
             resources: ["Resources/**"],
+            scripts: [
+                CuckooScript.run(
+                    moduleName: "Home"
+                )
+            ],
             dependencies: [
                 .project(target: "Core", path: "../../Core"),
                 .external(name: "Realm"),
@@ -30,6 +36,8 @@ let project = Project(
                 .target(name: "Home"),
                 .project(target: "Core", path: "../../Core"),
                 .external(name: "Cuckoo"),
+                .external(name: "Realm"),
+                .external(name: "RealmSwift"),
                 .external(name: "RxTest"),
                 .external(name: "RxBlocking"),
                 ProjectDescription.TargetDependency.xctest
