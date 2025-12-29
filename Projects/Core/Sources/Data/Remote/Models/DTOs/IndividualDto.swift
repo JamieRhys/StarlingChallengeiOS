@@ -15,4 +15,20 @@ public struct IndividualDto: Codable, Equatable {
     public let dateOfBirth: String?
     public let email: String?
     public let phone: String?
+    
+    public init(
+        title: String?,
+        firstName: String?,
+        lastName: String?,
+        dateOfBirth: String?,
+        email: String?,
+        phone: String?,
+    ) {
+        self.title = title
+        self.firstName = firstName
+        self.lastName = lastName
+        self.dateOfBirth = dateOfBirth
+        self.email = email
+        self.phone = phone
+    }
 }
