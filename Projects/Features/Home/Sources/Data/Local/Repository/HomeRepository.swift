@@ -20,7 +20,7 @@ final class HomeRepository: HomeRepositoryProtocol {
         self.persistenceStore = persistenceStore
     }
     
-    func fetchAccountHolder(completion: @escaping (Result<AccountHolder, any Error>) -> Void) async {
+    func fetchAccountHolder(completion: @escaping (Result<AccountHolder, RepositoryErrors>) -> Void) async {
         do {
             let dbResult = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil)
             
@@ -63,16 +63,32 @@ final class HomeRepository: HomeRepositoryProtocol {
             }
         } catch let error as PersistenceError {
             Logger.statistics.error("Error found: \(error)")
-            completion(.failure(error))
+            switch error {
+                case PersistenceError.threadMismatch, PersistenceError.unknownError(_):
+                    completion(.failure(RepositoryErrors.internalError))
+                case PersistenceError.migrationRequired, PersistenceError.writeError, PersistenceError.fetchError:
+                    completion(.failure(RepositoryErrors.parsingError))
+            }
         } catch let error as ApiErrors {
             Logger.statistics.error("Error found: \(error)")
-            completion(.failure(error))
+            switch error {
+                case ApiErrors.unauthorised, ApiErrors.forbidden:
+                    completion(.failure(RepositoryErrors.invalidAccessTokenError))
+                case ApiErrors.notFound, ApiErrors.tooManyRequests:
+                    completion(.failure(RepositoryErrors.missingAccountInformationError))
+                case ApiErrors.internalServerError:
+                    completion(.failure(RepositoryErrors.internalError))
+                case ApiErrors.unknownStatusCode(let statusCode):
+                    completion(.failure(RepositoryErrors.internalError))
+                case ApiErrors.networkError(_):
+                    completion(.failure(RepositoryErrors.internalError))
+            }
         } catch let error as MappingErrors {
             Logger.statistics.error("Error found: \(error)")
-            completion(.failure(error))
+            completion(.failure(RepositoryErrors.parsingError))
         } catch {
             Logger.statistics.error("Unhandled error found: \(error)")
-            completion(.failure(error))
+            completion(.failure(RepositoryErrors.internalError))
         }
     }
 }

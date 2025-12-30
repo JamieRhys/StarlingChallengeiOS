@@ -9,5 +9,5 @@ import Foundation
 import Core
 
 protocol HomeRepositoryProtocol {
-    func fetchAccountHolder(completion: @escaping (Result<AccountHolder, any Error>) -> Void) async
+    func fetchAccountHolder(completion: @escaping (Result<AccountHolder, RepositoryErrors>) -> Void) async
 }
