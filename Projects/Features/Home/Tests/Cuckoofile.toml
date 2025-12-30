@@ -1,0 +1,17 @@
+output = "GeneratedMocks.swift"
+
+[modules.Home]
+testableImports = ["Home"]
+sources = [
+    "../Sources/**/*.swift"
+]
+
+[modules.Home.options]
+protocolsOnly = true
+
+[modules.Core]
+imports = ["Core", "RealmSwift"]
+sources = [
+    "../../../Core/Sources/Data/Local/Database/PersistenceStoreProtocol.swift",
+    "../../../Core/Sources/Data/Remote/Services/StarlingBankApiServiceProtocol.swift",
+]

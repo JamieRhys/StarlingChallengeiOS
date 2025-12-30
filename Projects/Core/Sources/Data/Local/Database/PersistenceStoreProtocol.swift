@@ -9,7 +9,7 @@ import Foundation
 import RealmSwift
 
 /// Defines a persistence layer powered by RealmSwift.
-protocol PersistenceStoreProtocol {
+public protocol PersistenceStoreProtocol {
     /// Persists a single `Object` to the store.
     ///
     /// This operation uses an "upsert" strategy wherein if an object with the same `PrimaryKey` exists

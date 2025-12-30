@@ -13,7 +13,7 @@ import Foundation
 /// Starling Bank API. It abstracts away networking, endpoints and decoding details.
 ///
 /// It's also intended to be used for unit tests.
-protocol StarlingBankApiServiceProtocol {
+public protocol StarlingBankApiServiceProtocol {
     
     /// Fetches the account holder information including the account type they hold as well as the uid
     ///
@@ -22,7 +22,7 @@ protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `AccountHolderDto` or an error if the request fails.
-    func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) async
+    func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void)
     
     /// Fetches the currently authenticated individual information.
     ///
@@ -31,5 +31,5 @@ protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `IndividualDto` or an error if the request fails.
-    func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) async
+    func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void)
 }

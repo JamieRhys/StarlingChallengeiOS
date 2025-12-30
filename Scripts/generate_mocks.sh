@@ -27,7 +27,7 @@ fi
 
 echo "Generating mocks for ${MODULE_NAME}"
 
-"$CUCKOONATOR" --configuration "${PROJECT_DIR}/Tests/Cuckoofile.toml" || {
+"$CUCKOONATOR" --configuration "${PROJECT_DIR}/Tests/Cuckoofile.toml" --verbose || {
     echo "Failed to generate mocks"
     exit 1
 }

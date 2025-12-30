@@ -25,7 +25,7 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         self.networkClient = networkClient
     }
     
-    public func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) async {
+    public func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) {
         networkClient.request(
             url: baseURL.appendingPathComponent("account-holder"),
             headers: ["Authorization" : authorisationHeader],
@@ -44,7 +44,7 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         )
     }
     
-    public func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) async {
+    public func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) {
         networkClient.request(
             url: baseURL.appendingPathComponent("account-holder/individual"),
             headers: ["Authorization" : authorisationHeader],
