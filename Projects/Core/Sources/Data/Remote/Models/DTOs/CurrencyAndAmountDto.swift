@@ -8,6 +8,6 @@
 import Foundation
 
 public struct CurrencyAndAmountDto: Codable, Equatable {
-    public let currency: String?
-    public let minorUnits: String?
+    public let currency: String
+    public let minorUnits: Int64
 }
