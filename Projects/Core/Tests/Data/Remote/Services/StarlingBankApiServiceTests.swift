@@ -34,7 +34,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
     
     // Fetch Account Holder
     
-    func test_fetchAccountHolder_whenSuccessResponse_thenAccountHolderDtoReturned() async {
+    func test_fetchAccountHolder_whenSuccessResponse_thenAccountHolderDtoReturned() {
         // Setup
         let expected = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
@@ -54,7 +54,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
         }
         
         // When, Then and Verify
-        await sut.fetchAccountHolder { result in
+        sut.fetchAccountHolder { result in
             switch result {
                 case .success(let actual):
                     XCTAssertEqual(actual, expected)
@@ -64,7 +64,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
         }
     }
     
-    func test_fetchAccountHolder_whenFailureResponse_thenErrorReturned() async {
+    func test_fetchAccountHolder_whenFailureResponse_thenErrorReturned() {
         // Setup
         let expected = ApiErrors.unauthorised
         stub(mockNetworkClient) { stub in
@@ -80,7 +80,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
         }
         
         // When, then and Verify
-        await sut.fetchAccountHolder { result in
+        sut.fetchAccountHolder { result in
             switch result {
                 case .success(_):
                     XCTFail("Expected to fail. Got success instead")
@@ -92,7 +92,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
     
     // Fetch Individual
     
-    func test_fetchIndividual_whenSuccessResponse_thenIndividualDtoReturned() async {
+    func test_fetchIndividual_whenSuccessResponse_thenIndividualDtoReturned() {
         // Setup
         let expected = IndividualDto(
             title: "Mr",
@@ -116,7 +116,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
         }
         
         // When, Then and Verify
-        await sut.fetchIndividual { result in
+        sut.fetchIndividual { result in
             switch result {
                 case .success(let actual):
                     XCTAssertEqual(actual, expected)
@@ -126,7 +126,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
         }
     }
     
-    func test_fetchIndividual_whenFailureResponse_thenErrorReturned() async {
+    func test_fetchIndividual_whenFailureResponse_thenErrorReturned() {
         // Setup
         let expected = ApiErrors.unauthorised
         
@@ -143,7 +143,72 @@ final class StarlingBankApiServiceTests: XCTestCase {
         }
         
         // When, Then and Verify
-        await sut.fetchIndividual { result in
+        sut.fetchIndividual { result in
+            switch result {
+                case .success(_):
+                    XCTFail("Expected to fail. Got success instead")
+                case .failure(let actual):
+                    XCTAssertEqual(actual, expected)
+            }
+        }
+    }
+    
+    // Fetch Accounts
+    
+    func test_fetchAccounts_whenSuccessResponse_thenIndividualDtoReturned() {
+        // Setup
+        let expected = AccountsResponseDto(accounts: [
+            AccountDto(
+                accountUid: UUID().uuidString,
+                accountType: "PRIMARY",
+                defaultCategory: UUID().uuidString,
+                currency: "GBP",
+                createdAt: "iso-date",
+                name: "Personal"
+            )
+        ])
+
+        stub(mockNetworkClient) { stub in
+            when(stub.request(
+                url: any(),
+                headers: any(),
+                method: equal(to: .get),
+                type: any(),
+                completion: any()
+            )).then { _, _, _, _, completion in
+                completion(.success(expected))
+            }
+        }
+        
+        // When, Then and Verify
+        sut.fetchAccounts { result in
+            switch result {
+                case .success(let actual):
+                    XCTAssertEqual(actual, expected)
+                case .failure(let error):
+                    XCTFail("Expected to succeed. Got error: \(error)")
+            }
+        }
+    }
+    
+    func test_fetchAccounts_whenFailureResponse_thenErrorReturned() {
+        // Setup
+        let expected = ApiErrors.unauthorised
+        
+        stub(mockNetworkClient) { stub in
+            when(stub.request(
+                url: any(),
+                headers: any(),
+                method: any(),
+                type: any(AccountsResponseDto.Type.self),
+                completion: any())
+            ).then { _, _, _, _, completion in
+                completion(.failure(expected))
+            }
+        }
+        
+        // When, Then and Verify
+        sut.fetchAccounts { result in
             switch result {
                 case .success(_):
                     XCTFail("Expected to fail. Got success instead")

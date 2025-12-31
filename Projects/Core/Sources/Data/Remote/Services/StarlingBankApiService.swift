@@ -62,4 +62,23 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
             },
         )
     }
+    
+    public func fetchAccounts(completion: @escaping (Result<AccountsResponseDto, ApiErrors>) -> Void) {
+        networkClient.request(
+            url: baseURL.appendingPathComponent("accounts"),
+            headers: ["Authorization" : authorisationHeader],
+            method: .get,
+            type: AccountsResponseDto.self,
+            completion: { result in
+                switch result {
+                    case .success(let accountsResponseDto):
+                        Logger.statistics.info("Accounts data fetched successfully.")
+                        completion(.success(accountsResponseDto))
+                    case .failure(let error):
+                        Logger.statistics.error("Failed to fetch account data: \(error)")
+                        completion(.failure(error))
+                }
+            }
+        )
+    }
 }
