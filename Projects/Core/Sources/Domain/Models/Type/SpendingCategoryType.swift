@@ -1,0 +1,96 @@
+//
+//  SpendingCategoryType.swift
+//  Core
+//
+//  Created by Jamie-Rhys Edwards on 31/12/2025.
+//
+
+import Foundation
+
+public enum SpendingCategoryType: Int, CaseIterable {
+        case BIKE
+        case BILLS_AND_SERVICES
+        case BUCKET_LIST
+        case CAR
+        case CASH
+        case CELEBRATION
+        case CHARITY
+        case CHILDREN
+        case CLOTHES
+        case COFFEE
+        case DEBT_REPAYMENT
+        case DIY
+        case DRINKS
+        case EATING_OUT
+        case EDUCATION
+        case EMERGENCY
+        case ENTERTAINMENT
+        case ESSENTIAL_SPEND
+        case EXPENSES
+        case FAMILY
+        case FITNESS
+        case FUEL
+        case GAMBLING
+        case GAMING
+        case GARDEN
+        case GENERAL
+        case GIFTS
+        case GROCERIES
+        case HOBBY
+        case HOLIDAYS
+        case HOME
+        case IMPULSE_BUY
+        case INCOME
+        case INSURANCE
+        case INVESTMENTS
+        case LIFESTYLE
+        case MAINTENANCE_AND_REPAIRS
+        case MEDICAL
+        case MORTGAGE
+        case NON_ESSENTIAL_SPEND
+        case PAYMENTS
+        case PERSONAL_CARE
+        case PERSONAL_TRANSFERS
+        case PETS
+        case PROJECTS
+        case RELATIONSHIPS
+        case RENT
+        case SAVING
+        case SHOPPING
+        case SUBSCRIPTIONS
+        case TAKEAWAY
+        case TAXI
+        case TRANSPORT
+        case TREATS
+        case WEDDING
+        case WELLBEING
+        case NONE
+        case REVENUE
+        case OTHER_INCOME
+        case CLIENT_REFUNDS
+        case INVENTORY
+        case STAFF
+        case TRAVEL
+        case WORKPLACE
+        case REPAIRS_AND_MAINTENANCE
+        case ADMIN
+        case MARKETING
+        case BUSINESS_ENTERTAINMENT
+        case INTEREST_PAYMENTS
+        case BANK_CHARGES
+        case OTHER
+        case FOOD_AND_DRINK
+        case EQUIPMENT
+        case PROFESSIONAL_SERVICES
+        case PHONE_AND_INTERNET
+        case VEHICLES
+        case DIRECTORS_WAGES
+        case VAT
+        case CORPORATION_TAX
+        case SELF_ASSESSMENT_TAX
+        case INVESTMENT_CAPITAL
+        case TRANSFERS
+        case LOAN_PRINCIPAL
+        case PERSONAL
+        case DIVIDENDS
+}
