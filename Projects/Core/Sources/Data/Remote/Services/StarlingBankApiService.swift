@@ -26,56 +26,76 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
     }
     
     public func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) {
-        networkClient.request(
-            url: baseURL.appendingPathComponent("account-holder"),
-            headers: ["Authorization" : authorisationHeader],
+        performRequest(
+            path: "account-holder",
+            additionalHeaders: [:],
             method: .get,
             type: AccountHolderDto.self,
-            completion: { result in
-                switch result {
-                    case .success(let accountHolderDto):
-                        Logger.statistics.info("Individual data fetched successfully.")
-                        completion(.success(accountHolderDto))
-                    case .failure(let error):
-                        Logger.statistics.error("Failed to fetch individual: \(error)")
-                        completion(.failure(error))
-                }
-            },
+            completion: completion
         )
     }
     
     public func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) {
-        networkClient.request(
-            url: baseURL.appendingPathComponent("account-holder/individual"),
-            headers: ["Authorization" : authorisationHeader],
+        performRequest(
+            path: "account-holder/individual",
+            additionalHeaders: [:],
             method: .get,
             type: IndividualDto.self,
-            completion: { result in
-                switch result {
-                    case .success(let individualDto):
-                        Logger.statistics.info("Individual data fetched successfully.")
-                        completion(.success(individualDto))
-                    case .failure(let error):
-                        Logger.statistics.error("Failed to fetch individual: \(error)")
-                        completion(.failure(error))
-                }
-            },
+            completion: completion
         )
     }
     
     public func fetchAccounts(completion: @escaping (Result<AccountsResponseDto, ApiErrors>) -> Void) {
-        networkClient.request(
-            url: baseURL.appendingPathComponent("accounts"),
-            headers: ["Authorization" : authorisationHeader],
+        performRequest(
+            path: "accounts",
+            additionalHeaders: [:],
             method: .get,
             type: AccountsResponseDto.self,
+            completion: completion
+        )
+    }
+    
+    public func fetchFeed(
+        accountUid: String,
+        categoryUid: String,
+        changesSince: String,
+        completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
+    ) {
+        performRequest(
+            path: "feed/account/\(accountUid)/category/\(categoryUid)?changesSince=\(changesSince)",
+            additionalHeaders: [:],
+            method: .get,
+            type: FeedResponseDto.self,
+            completion: completion,
+        )
+    }
+    
+    func performRequest<T: Codable>(
+        path: String,
+        additionalHeaders: [String : String]?,
+        method: HTTPMethod,
+        type: T.Type,
+        completion: @escaping (Result<T, ApiErrors>) -> Void
+    ) {
+        let url = baseURL.appendingPathComponent(path)
+        var headers: HTTPHeaders = ["Authorization": authorisationHeader]
+        
+        additionalHeaders?.forEach { key, value in
+            headers[key] = value
+        }
+        
+        networkClient.request(
+            url: url,
+            headers: headers,
+            method: method,
+            type: type.self,
             completion: { result in
                 switch result {
-                    case .success(let accountsResponseDto):
-                        Logger.statistics.info("Accounts data fetched successfully.")
-                        completion(.success(accountsResponseDto))
+                    case .success(let response):
+                        Logger.statistics.info("Data fetched successfully for path: \(path)")
+                        completion(.success(response))
                     case .failure(let error):
-                        Logger.statistics.error("Failed to fetch account data: \(error)")
+                        Logger.statistics.error("Failed to fetch data for path \(path): \(error)")
                         completion(.failure(error))
                 }
             }

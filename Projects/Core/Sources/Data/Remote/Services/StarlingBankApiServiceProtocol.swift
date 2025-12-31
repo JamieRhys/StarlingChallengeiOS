@@ -41,4 +41,21 @@ public protocol StarlingBankApiServiceProtocol {
     /// - Parameter completion: The completion handler called with either the decoded
     /// `AccountsResponseDto` or an error if the request fails.
     func fetchAccounts(completion: @escaping (Result<AccountsResponseDto, ApiErrors>) -> Void)
+    
+    /// Fetches all `FeedItem`'s within a given `changesSince` timeframe for the selected account.
+    ///
+    /// This function performs asynchronously to retrieve the feed items of the aunthenticated individuals chosen account.
+    /// It then attempts to decode the result via a completion handler.
+    ///
+    /// - Parameters:
+    ///     - accountUid: The account unique identifier as a `String` type. This points to the chosen account to acquire the `FeedItemDto`'s.
+    ///     - categoryUid: The sub-division of an account. The default category holds the main balance and transactions. This is used normally.
+    ///     - changesSince: A `Date` mapped to a `String` type of the time scale wanted to be retrieved. E.g. the last week.
+    ///     - completion: The completion handler called with either the decoded `FeedResponseDto` if successful or an error if the request fails.
+    func fetchFeed(
+        accountUid: String,
+        categoryUid: String,
+        changesSince: String,
+        completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
+    )
 }
