@@ -32,3 +32,11 @@ public struct AccountDto: Codable, Equatable {
         self.name = name
     }
 }
+
+public struct AccountsResponseDto: Codable, Equatable {
+    public let accounts: [AccountDto]
+    
+    public init(accounts: [AccountDto]) {
+        self.accounts = accounts
+    }
+}

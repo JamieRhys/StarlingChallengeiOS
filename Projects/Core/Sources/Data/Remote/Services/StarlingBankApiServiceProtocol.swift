@@ -32,4 +32,13 @@ public protocol StarlingBankApiServiceProtocol {
     /// - Parameter completion: The completion handler called with either the decoded
     /// `IndividualDto` or an error if the request fails.
     func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void)
+    
+    /// Fetches all accounts relating to an individual using their access token.
+    ///
+    /// This function performs asynchronously to retrieve the accounts of the authenticated individual and attempts
+    /// to decode the result via a completion handler.
+    ///
+    /// - Parameter completion: The completion handler called with either the decoded
+    /// `AccountsResponseDto` or an error if the request fails.
+    func fetchAccounts(completion: @escaping (Result<AccountsResponseDto, ApiErrors>) -> Void)
 }
