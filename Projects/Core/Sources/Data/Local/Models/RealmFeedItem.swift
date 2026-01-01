@@ -11,8 +11,8 @@ import RealmSwift
 public class RealmFeedItem: Object {
     @Persisted(primaryKey: true) public var feedItemUid: UUID
     @Persisted public var categoryUid: UUID
-    @Persisted public var amount: RealmCurrencyAndAmount
-    @Persisted public var sourceAmount: RealmCurrencyAndAmount
+    @Persisted public var amount: RealmCurrencyAndAmount?
+    @Persisted public var sourceAmount: RealmCurrencyAndAmount?
     @Persisted public var direction: Int
     @Persisted public var updatedAt: Date
     @Persisted public var transactionTime: Date
@@ -29,7 +29,7 @@ public class RealmFeedItem: Object {
     @Persisted public var counterPartySubEntitySubIdentifier: String
     @Persisted public var exchangeRate: Int
     @Persisted public var totalFees: Int
-    @Persisted public var totalFeeAmount: RealmCurrencyAndAmount
+    @Persisted public var totalFeeAmount: RealmCurrencyAndAmount?
     @Persisted public var reference: String
     @Persisted public var country: Int
     @Persisted public var spendingCategory: Int
@@ -41,8 +41,8 @@ public class RealmFeedItem: Object {
     public convenience init(
         feedItemUid: UUID,
         categoryUid: UUID,
-        amount: RealmCurrencyAndAmount,
-        sourceAmount: RealmCurrencyAndAmount,
+        amount: RealmCurrencyAndAmount?,
+        sourceAmount: RealmCurrencyAndAmount?,
         direction: Int,
         updatedAt: Date,
         transactionTime: Date,
@@ -59,7 +59,7 @@ public class RealmFeedItem: Object {
         counterPartySubEntitySubIdentifier: String,
         exchangeRate: Int,
         totalFees: Int,
-        totalFeeAmount: RealmCurrencyAndAmount,
+        totalFeeAmount: RealmCurrencyAndAmount?,
         reference: String,
         country: Int,
         spendingCategory: Int,
