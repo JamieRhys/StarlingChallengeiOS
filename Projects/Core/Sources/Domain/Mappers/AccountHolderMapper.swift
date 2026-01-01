@@ -7,6 +7,7 @@
 
 import Foundation
 import OSLog
+import RealmSwift
 
 /// Mapping utility responsible for transforming raw DTO's and `PersistenceStore` objects into our `AccountHolder` domain object.
 public struct AccountHolderMapper {
@@ -24,53 +25,53 @@ public struct AccountHolderMapper {
     public static func toDomain(accountHolderDto: AccountHolderDto, individualDto: IndividualDto) throws -> AccountHolder {
         // Attempt to format the date of birth string into a valid date.
         dateFormatter.dateFormat = "yyyy-MM-dd"
-        guard let dob = dateFormatter.date(from: individualDto.dateOfBirth ?? "") else {
-            Logger.statistics.error("Failed to format date of birth: \(individualDto.dateOfBirth ?? "Not provided")")
+        guard let dob = dateFormatter.date(from: individualDto.dateOfBirth) else {
+            Logger.statistics.error("Failed to format date of birth: \(individualDto.dateOfBirth)")
             throw MappingErrors.invalidDateFormat
         }
         
         // Attempt to format the UUID string into a valid UUID object.
-        guard let uuid = UUID(uuidString: accountHolderDto.accountHolderUid ?? "") else {
-            Logger.statistics.error("Failed to format UUID: \(accountHolderDto.accountHolderUid ?? "Not provided")")
+        guard let uuid = UUID(uuidString: accountHolderDto.accountHolderUid) else {
+            Logger.statistics.error("Failed to format UUID: \(accountHolderDto.accountHolderUid)")
             throw MappingErrors.invalidUUIDFormat
         }
         
         // Attempt to convert the account type string into a valid AccountHolderType.
-        guard let accountType = AccountHolderType.from(string: accountHolderDto.accountHolderType ?? "") else {
-            Logger.statistics.error("Failed to convert Account Type: \(accountHolderDto.accountHolderType ?? "Not provided")")
+        guard let accountType = AccountHolderType.from(string: accountHolderDto.accountHolderType) else {
+            Logger.statistics.error("Failed to convert Account Type: \(accountHolderDto.accountHolderType)")
             throw MappingErrors.invalidEnumType
         }
         
         // Attempt to ascertain if the string fields are nil or empty
-        guard let title = individualDto.title, !title.isEmpty else {
+        if individualDto.title.isEmpty {
             Logger.statistics.error("Title is either nil or empty")
             throw MappingErrors.stringFieldIsNilOrEmpty
         }
-        guard let firstName = individualDto.firstName, !firstName.isEmpty else {
+        if individualDto.firstName.isEmpty {
             Logger.statistics.error("First Name is either nil or empty")
             throw MappingErrors.stringFieldIsNilOrEmpty
         }
-        guard let lastName = individualDto.lastName, !lastName.isEmpty else {
+        if individualDto.lastName.isEmpty {
             Logger.statistics.error("Last Name is either nil or empty")
             throw MappingErrors.stringFieldIsNilOrEmpty
         }
-        guard let email = individualDto.email, !email.isEmpty else {
+        if individualDto.email.isEmpty {
             Logger.statistics.error("Email is either nil or empty")
             throw MappingErrors.stringFieldIsNilOrEmpty
         }
-        guard let phone = individualDto.phone, !phone.isEmpty else {
+        if individualDto.phone.isEmpty {
             Logger.statistics.error("Phone number is either nil or empty")
             throw MappingErrors.stringFieldIsNilOrEmpty
         }
         
         return AccountHolder(
             uuid: uuid,
-            title: title,
-            firstName: firstName,
-            lastName: lastName,
+            title: individualDto.title,
+            firstName: individualDto.firstName,
+            lastName: individualDto.lastName,
             dateOfBirth: dob,
-            email: email,
-            phone: phone,
+            email: individualDto.email,
+            phone: individualDto.phone,
             accountType: accountType
         )
     }
@@ -108,7 +109,8 @@ public struct AccountHolderMapper {
             dateOfBirth: object.dateOfBirth,
             email: object.email,
             phone: object.phone,
-            accountType: object.accountType.rawValue
+            accountType: object.accountType.rawValue,
+            accounts: List<RealmAccount>()
         )
     }
 }

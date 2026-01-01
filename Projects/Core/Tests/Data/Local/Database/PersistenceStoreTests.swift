@@ -39,6 +39,7 @@ final class PersistenceStoreTests: XCTestCase {
             email: "joe.bloggs@example.com",
             phone: "07900000001",
             accountType: AccountHolderType.individual.rawValue,
+            accounts: List<RealmAccount>()
         )
         
         // When
@@ -61,6 +62,7 @@ final class PersistenceStoreTests: XCTestCase {
                 email: "joe.bloggs@example.com",
                 phone: "07900000001",
                 accountType: AccountHolderType.individual.rawValue,
+                accounts: List<RealmAccount>()
             ),
             RealmAccountHolder(
                 uuid: UUID(),
@@ -71,6 +73,7 @@ final class PersistenceStoreTests: XCTestCase {
                 email: "janet.bloggs@example.com",
                 phone: "07900000001",
                 accountType: AccountHolderType.individual.rawValue,
+                accounts: List<RealmAccount>()
             ),
             RealmAccountHolder(
                 uuid: UUID(),
@@ -81,6 +84,7 @@ final class PersistenceStoreTests: XCTestCase {
                 email: "james.bloggs@example.com",
                 phone: "07900000001",
                 accountType: AccountHolderType.individual.rawValue,
+                accounts: List<RealmAccount>()
             ),
         ]
         
