@@ -29,6 +29,9 @@ public class RealmAccountHolder: Object {
     /// ordinal value.
     @Persisted public var accountType: Int
     
+    /// A list of all accounts held by this individual.
+    @Persisted public var accounts: List<RealmAccount>
+    
     public convenience init(
         uuid: UUID,
         title: String,
@@ -38,6 +41,7 @@ public class RealmAccountHolder: Object {
         email: String,
         phone: String,
         accountType: Int,
+        accounts: List<RealmAccount>
     ) {
         self.init()
         self.uuid = uuid
@@ -48,5 +52,6 @@ public class RealmAccountHolder: Object {
         self.email = email
         self.phone = phone
         self.accountType = accountType
+        self.accounts = accounts
     }
 }
