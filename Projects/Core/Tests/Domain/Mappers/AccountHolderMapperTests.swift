@@ -29,7 +29,7 @@ final class AccountHolderMapperTests: XCTestCase {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -49,7 +49,7 @@ final class AccountHolderMapperTests: XCTestCase {
             dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
             email: individualDto.email,
             phone: individualDto.phone,
-            accountType: AccountHolderType.individual,
+            accountType: AccountHolderType.INDIVIDUAL,
         )
         
         // When
@@ -70,35 +70,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // Date of Birth
     
-//    func test_DTOtoDomain_givenNilDateOfBirthField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: "Joe",
-//            lastName: "Bloggs",
-//            dateOfBirth: nil,
-//            email: "joe.bloggs@example.com",
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.invalidDateFormat
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-    
     func test_DTOtoDomain_givenMalformedDateOfBirthField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -122,7 +98,7 @@ final class AccountHolderMapperTests: XCTestCase {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -144,35 +120,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // UUID
     
-//    func test_DTOtoDomain_givenNilUUIDField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: nil,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: "Joe",
-//            lastName: "Bloggs",
-//            dateOfBirth: "1980-01-01",
-//            email: "joe.bloggs@example.com",
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.invalidUUIDFormat
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-    
     func test_DTOtoDomain_givenMalformedUUIDField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: "UUID-9345668-121212-403359835",
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -196,7 +148,7 @@ final class AccountHolderMapperTests: XCTestCase {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: "",
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -217,30 +169,6 @@ final class AccountHolderMapperTests: XCTestCase {
     }
     
         // Account Type
-    
-//    func test_DTOtoDomain_givenNilAccountTypeField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: nil,
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: "Joe",
-//            lastName: "Bloggs",
-//            dateOfBirth: "1980-01-01",
-//            email: "joe.bloggs@example.com",
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.invalidEnumType
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
     
     func test_DTOtoDomain_givenMalformedAccountTypeField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
@@ -292,35 +220,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // Title
     
-//    func test_DTOtoDomain_givenNilTitleField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: nil,
-//            firstName: "Joe",
-//            lastName: "Bloggs",
-//            dateOfBirth: "1980-01-01",
-//            email: "joe.bloggs@example.com",
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.stringFieldIsNilOrEmpty
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-    
     func test_DTOtoDomain_givenEmptyTitleField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -342,35 +246,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // First Name
 
-//    func test_DTOtoDomain_givenNilFirstNameField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: nil,
-//            lastName: "Bloggs",
-//            dateOfBirth: "1980-01-01",
-//            email: "joe.bloggs@example.com",
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.stringFieldIsNilOrEmpty
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-
     func test_DTOtoDomain_givenEmptyFirstNameField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -392,35 +272,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // Last Name
 
-//    func test_DTOtoDomain_givenNilLastNameField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: "Joe",
-//            lastName: nil,
-//            dateOfBirth: "1980-01-01",
-//            email: "joe.bloggs@example.com",
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.stringFieldIsNilOrEmpty
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-
     func test_DTOtoDomain_givenEmptyLastNameField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -442,35 +298,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // Email
 
-//    func test_DTOtoDomain_givenNilEmailField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: "Joe",
-//            lastName: "Bloggs",
-//            dateOfBirth: "1980-01-01",
-//            email: nil,
-//            phone: "07900000001",
-//        )
-//        
-//        let expected = MappingErrors.stringFieldIsNilOrEmpty
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-
     func test_DTOtoDomain_givenEmptyEmailField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -492,35 +324,11 @@ final class AccountHolderMapperTests: XCTestCase {
     
         // Title
 
-//    func test_DTOtoDomain_givenNilPhoneField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
-//        // Setup
-//        let accountHolderDto = AccountHolderDto(
-//            accountHolderUid: UUID().uuidString,
-//            accountHolderType: AccountHolderType.individual.toString().uppercased(),
-//        )
-//        
-//        let individualDto = IndividualDto(
-//            title: "Mr",
-//            firstName: "Joe",
-//            lastName: "Bloggs",
-//            dateOfBirth: "1980-01-01",
-//            email: "joe.bloggs@example.com",
-//            phone: nil,
-//        )
-//        
-//        let expected = MappingErrors.stringFieldIsNilOrEmpty
-//        
-//        // When, Then and Verify
-//        XCTAssertThrowsError(try AccountHolderMapper.toDomain(accountHolderDto: accountHolderDto, individualDto: individualDto)) { actual in
-//            XCTAssertEqual(actual as? MappingErrors, expected)
-//        }
-//    }
-
     func test_DTOtoDomain_givenEmptyPhoneField_whenMappingToDomain_thenInvalidDateFormatMappingErrorThrown() throws {
         // Setup
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
-            accountHolderType: AccountHolderType.individual.toString().uppercased(),
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString().uppercased(),
         )
         
         let individualDto = IndividualDto(
@@ -554,7 +362,7 @@ final class AccountHolderMapperTests: XCTestCase {
             dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
             email: "joe.bloggs@example.com",
             phone: "07900000001",
-            accountType: AccountHolderType.individual.rawValue,
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
             accounts: List<RealmAccount>() // TODO: Remove
         )
         
@@ -566,7 +374,7 @@ final class AccountHolderMapperTests: XCTestCase {
             dateOfBirth: pso.dateOfBirth,
             email: pso.email,
             phone: pso.phone,
-            accountType: AccountHolderType.individual,
+            accountType: AccountHolderType.INDIVIDUAL,
         )
         
         // When
@@ -640,7 +448,7 @@ final class AccountHolderMapperTests: XCTestCase {
             dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
             email: "joe.bloggs@example.com",
             phone: "07900000001",
-            accountType: AccountHolderType.individual,
+            accountType: AccountHolderType.INDIVIDUAL,
         )
         
         let expected = RealmAccountHolder(

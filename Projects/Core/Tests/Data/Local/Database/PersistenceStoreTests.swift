@@ -38,7 +38,7 @@ final class PersistenceStoreTests: XCTestCase {
             dateOfBirth: dateFormatter.date(from: "1993-06-02")!,
             email: "joe.bloggs@example.com",
             phone: "07900000001",
-            accountType: AccountHolderType.individual.rawValue,
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
             accounts: List<RealmAccount>()
         )
         
@@ -61,7 +61,7 @@ final class PersistenceStoreTests: XCTestCase {
                 dateOfBirth: dateFormatter.date(from: "1993-06-02")!,
                 email: "joe.bloggs@example.com",
                 phone: "07900000001",
-                accountType: AccountHolderType.individual.rawValue,
+                accountType: AccountHolderType.INDIVIDUAL.rawValue,
                 accounts: List<RealmAccount>()
             ),
             RealmAccountHolder(
@@ -72,7 +72,7 @@ final class PersistenceStoreTests: XCTestCase {
                 dateOfBirth: dateFormatter.date(from: "1994-06-02")!,
                 email: "janet.bloggs@example.com",
                 phone: "07900000001",
-                accountType: AccountHolderType.individual.rawValue,
+                accountType: AccountHolderType.INDIVIDUAL.rawValue,
                 accounts: List<RealmAccount>()
             ),
             RealmAccountHolder(
@@ -83,7 +83,7 @@ final class PersistenceStoreTests: XCTestCase {
                 dateOfBirth: dateFormatter.date(from: "2015-06-02")!,
                 email: "james.bloggs@example.com",
                 phone: "07900000001",
-                accountType: AccountHolderType.individual.rawValue,
+                accountType: AccountHolderType.INDIVIDUAL.rawValue,
                 accounts: List<RealmAccount>()
             ),
         ]
