@@ -32,7 +32,7 @@ public struct AccountHolderMapper {
         
         // Attempt to format the UUID string into a valid UUID object.
         guard let uuid = UUID(uuidString: accountHolderDto.accountHolderUid) else {
-            Logger.statistics.error("Failed to format UUID: \(accountHolderDto.accountHolderUid)")
+            Logger.statistics.error("Failed to format 'accountHolderUid' field into valid UUID: Provided: \(accountHolderDto.accountHolderUid)")
             throw MappingErrors.invalidUUIDFormat
         }
         
