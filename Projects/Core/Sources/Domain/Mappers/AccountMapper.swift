@@ -23,7 +23,7 @@ public struct AccountMapper {
     public static func toDomain(from dto: AccountDto) throws -> Account {
         // Attempt to format the accountUid string to UUID
         guard let accountUid = UUID(uuidString: dto.accountUid) else {
-            Logger.statistics.error("Failed to format UUID: \(dto.accountUid)")
+            Logger.statistics.error("Failed to format 'accountUid' field into valid UUID: Provided: \(dto.accountUid)")
             throw MappingErrors.invalidUUIDFormat
         }
         
@@ -35,7 +35,7 @@ public struct AccountMapper {
         
         // Attempt to convert defaultCategory to UUID
         guard let defaultCategory = UUID(uuidString: dto.defaultCategory) else {
-            Logger.statistics.error("Failed to format UUID: \(dto.defaultCategory)")
+            Logger.statistics.error("Failed to format 'defaultCategory' field into valid UUID: Provided: \(dto.defaultCategory)")
             throw MappingErrors.invalidUUIDFormat
         }
         
