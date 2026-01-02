@@ -8,9 +8,9 @@
 import Foundation
 
 public enum AccountHolderType: Int, CaseIterable {
-    case individual
-    case business
-    case soleTrader
-    case joint
-    case bankingAsAService
+    case INDIVIDUAL
+    case BUSINESS
+    case SOLE_TRADER
+    case JOINT
+    case BANKING_AS_A_SERVICE
 }
