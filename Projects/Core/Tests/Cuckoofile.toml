@@ -1,4 +1,4 @@
-output = "GeneratedMocks.swift"
+output = "CoreMocks.swift"
 
 [modules.Core]
 testableImports = ["Core"]
@@ -6,6 +6,8 @@ sources = [
     "../Sources/Utils/Configuration/ConfigurationProtocol.swift",
     "../Sources/Data/Remote/Client/NetworkClientProtocol.swift",
     "../Sources/Data/Remote/Client/SessionProtocol.swift",
+    "../Sources/Data/Local/Database/PersistenceStoreProtocol.swift",
+    "../Sources/Data/Remote/Services/StarlingBankApiServiceProtocol.swift",
 ]
 
 [modules.Core.options]

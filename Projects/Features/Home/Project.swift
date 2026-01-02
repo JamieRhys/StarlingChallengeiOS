@@ -31,7 +31,10 @@ let project = Project(
             product: .unitTests,
             bundleId: "uk.co.jaffakree.AniView.HomeTests",
             infoPlist: .default,
-            sources: ["Tests/**"],
+            sources: [
+                "Tests/**",
+                "../../Core/Tests/CoreMocks.swift",
+            ],
             dependencies: [
                 .target(name: "Home"),
                 .project(target: "Core", path: "../../Core"),
