@@ -8,6 +8,8 @@
 import Foundation
 
 public extension CaseIterable {
-    static func from(string: String) -> Self? { Self.allCases.first { string.lowercased() == "\($0)" } }
+    static func from(string: String) -> Self? {
+        Self.allCases.first { string == "\($0)" }
+    }
     func toString() -> String { return "\(self)" }
 }
