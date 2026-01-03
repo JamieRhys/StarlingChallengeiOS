@@ -23,4 +23,7 @@ public enum MappingErrors: Error {
     
     /// `stringFieldIsNilOrEmpty` occurs when the expected String field is either empty or nil.
     case stringFieldIsNilOrEmpty
+    
+    /// `invalidEmbeddedObject` occurs when an embedded object is malformed.
+    case invalidEmbeddedObject
 }

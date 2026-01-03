@@ -51,7 +51,7 @@ public struct CurrencyAndAmountMapper {
     ///
     /// - Parameter from: The `CurrencyAndAmount` domain model object to map from
     /// - Returns: A validated `PersistenceStore` model object.
-    public static func toPersistence(from object: CurrencyAndAmount) throws -> RealmCurrencyAndAmount {
+    public static func toPersistence(from object: CurrencyAndAmount) -> RealmCurrencyAndAmount {
         return RealmCurrencyAndAmount(
             currency: object.currency.rawValue,
             minorUnits: object.minorUnits
