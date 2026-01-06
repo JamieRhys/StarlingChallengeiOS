@@ -22,6 +22,7 @@ public class RealmFeedItem: Object {
     @Persisted public var sourceSubType: Int
     @Persisted public var status: Int
     @Persisted public var transactingApplicationuserUid: UUID
+    @Persisted public var counterPartyType: Int
     @Persisted public var counterPartyName: String
     @Persisted public var counterPartySubEntityUid: UUID
     @Persisted public var counterPartySubEntityName: String
@@ -52,6 +53,7 @@ public class RealmFeedItem: Object {
         sourceSubType: Int,
         status: Int,
         transactingApplicationuserUid: UUID,
+        counterPartyType: Int,
         counterPartyName: String,
         counterPartySubEntityUid: UUID,
         counterPartySubEntityName: String,
@@ -82,6 +84,7 @@ public class RealmFeedItem: Object {
         self.sourceSubType = sourceSubType
         self.status = status
         self.transactingApplicationuserUid = transactingApplicationuserUid
+        self.counterPartyType = counterPartyType
         self.counterPartyName = counterPartyName
         self.counterPartySubEntityUid = counterPartySubEntityUid
         self.counterPartySubEntityName = counterPartySubEntityName
