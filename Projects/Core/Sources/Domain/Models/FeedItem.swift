@@ -61,7 +61,7 @@ public struct FeedItem: Equatable {
         counterPartySubEntitySubIdentifier: String,
         exchangeRate: Int,
         totalFees: Int,
-        totalFeeAmount: CurrencyAndAmount,
+        totalFeeAmount: CurrencyAndAmount?,
         reference: String,
         country: CountryType,
         spendingCategory: SpendingCategoryType,
