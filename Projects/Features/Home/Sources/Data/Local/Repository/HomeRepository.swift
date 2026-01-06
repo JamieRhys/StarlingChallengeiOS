@@ -47,9 +47,21 @@ final class HomeRepository: HomeRepositoryProtocol {
                     }
                 }
                 
+                let accountsDto = try await withCheckedThrowingContinuation { continuation in
+                    apiService.fetchAccounts { result in
+                        switch result {
+                            case .success(let dtos):
+                                continuation.resume(returning: dtos)
+                            case .failure(let error):
+                                continuation.resume(throwing: error)
+                        }
+                    }
+                }
+                
                 let domain = try AccountHolderMapper.toDomain(
                     accountHolderDto: accountHolderDto,
                     individualDto: individualDto,
+                    accountsDto: accountsDto,
                 )
                 
                 let persistence = AccountHolderMapper.toPersistence(object: domain)

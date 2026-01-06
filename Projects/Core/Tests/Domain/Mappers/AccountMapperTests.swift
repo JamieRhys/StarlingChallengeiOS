@@ -18,6 +18,7 @@ final class AccountMapperTests: XCTestCase {
     override func setUp() {
         date = Date()
         dateFormatter = ISO8601DateFormatter()
+        dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     }
     
 // MARK: - Tests
@@ -33,7 +34,7 @@ final class AccountMapperTests: XCTestCase {
             accountType: AccountType.PRIMARY.toString(),
             defaultCategory: UUID().uuidString,
             currency: CurrencyType.GBP.toString(),
-            createdAt: dateFormatter.string(from: date),
+            createdAt: "2025-08-17T21:00:11.853Z",
             name: "Personal"
         )
         
@@ -167,7 +168,7 @@ final class AccountMapperTests: XCTestCase {
                 accountType: AccountType.PRIMARY.toString(),
                 defaultCategory: UUID().uuidString,
                 currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: date),
+                createdAt: "2025-08-17T21:00:11.853Z",
                 name: "Personal",
             ),
             AccountDto(
@@ -175,7 +176,7 @@ final class AccountMapperTests: XCTestCase {
                 accountType: AccountType.ADDITIONAL.toString(),
                 defaultCategory: UUID().uuidString,
                 currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: date),
+                createdAt: "2025-08-17T21:00:11.853Z",
                 name: "Euro",
             )
         ]

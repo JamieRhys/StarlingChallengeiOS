@@ -16,6 +16,7 @@ public struct AccountHolder: Equatable {
     public let email: String
     public let phone: String
     public let accountType: AccountHolderType
+    public let accounts: [Account]
     
     public init(
         uuid: UUID,
@@ -26,6 +27,7 @@ public struct AccountHolder: Equatable {
         email: String,
         phone: String,
         accountType: AccountHolderType,
+        accounts: [Account],
     ) {
         self.uuid = uuid
         self.title = title
@@ -35,5 +37,6 @@ public struct AccountHolder: Equatable {
         self.email = email
         self.phone = phone
         self.accountType = accountType
+        self.accounts = accounts
     }
 }
