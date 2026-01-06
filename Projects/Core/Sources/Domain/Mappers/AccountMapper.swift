@@ -21,6 +21,8 @@ public struct AccountMapper {
     ///
     /// - Note: createdAt is expected to be in an ISO8601 standard format.
     public static func toDomain(from dto: AccountDto) throws -> Account {
+        dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        
         // Attempt to format the accountUid string to UUID
         guard let accountUid = UUID(uuidString: dto.accountUid) else {
             Logger.statistics.error("Failed to format 'accountUid' field into valid UUID: Provided: \(dto.accountUid)")
@@ -47,7 +49,7 @@ public struct AccountMapper {
         
         // Attempt to format createdAt to ISO8601 Date
         guard let createdAt = dateFormatter.date(from: dto.createdAt) else {
-            Logger.statistics.error("Failed to format date of birth: \(dto.createdAt)")
+            Logger.statistics.error("Failed to format 'createdAt': \(dto.createdAt)")
             throw MappingErrors.invalidDateFormat
         }
         
