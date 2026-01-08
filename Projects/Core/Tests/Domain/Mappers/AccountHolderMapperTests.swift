@@ -683,7 +683,7 @@ final class AccountHolderMapperTests: XCTestCase {
     
     // Domain to Persistence Store Object
     
-    func test_domainToPersistenceStore_givenValidData_whenSuccessfullyMapping_thenReturnsExpectedObject() {
+    func test_domainToPersistenceStore_givenValidData_whenSuccessfullyMapping_thenReturnsExpectedObject() throws {
         // Setup
         let domain = AccountHolder(
             uuid: UUID(),
@@ -727,7 +727,7 @@ final class AccountHolderMapperTests: XCTestCase {
         )
         
         // When
-        let actual = AccountHolderMapper.toPersistence(object: domain)
+        let actual = try AccountHolderMapper.toPersistence(object: domain)
         
         print("Domain UUID: \(domain.uuid)")
         print("Expected UUID: \(expected.uuid)")

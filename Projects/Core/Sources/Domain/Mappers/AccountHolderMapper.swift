@@ -125,7 +125,7 @@ public struct AccountHolderMapper {
     ///
     /// - Parameter object: The domain  object to be converted.
     /// - Returns: A validated `PersistenceStore` object model.
-    public static func toPersistence(object: AccountHolder) -> RealmAccountHolder {
+    public static func toPersistence(object: AccountHolder) throws -> RealmAccountHolder {
         return RealmAccountHolder(
             uuid: object.uuid,
             title: object.title,
@@ -135,7 +135,7 @@ public struct AccountHolderMapper {
             email: object.email,
             phone: object.phone,
             accountType: object.accountType.rawValue,
-            account: AccountMapper.toPersistence(from: object.account)
+            account: try AccountMapper.toPersistence(from: object.account)
         )
     }
 }

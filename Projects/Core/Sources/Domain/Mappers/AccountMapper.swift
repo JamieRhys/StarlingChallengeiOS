@@ -57,17 +57,13 @@ public struct AccountMapper {
         }
         
 //        // Iterate through each feed item and map to domain model.
-//        var feedItems: [FeedItem] = []
-//        for feedItemDto in feedResponseDto.feedItems {
-//            do {
-//                feedItems.append(try FeedItemMapper.toDomain(from: feedItemDto))
-//            } catch let error {
-//                throw error
-//            }
-//        }
-        
-        let feedItems = try feedResponseDto.feedItems.map { item in
-            return try FeedItemMapper.toDomain(from: item)
+        var feedItems: [FeedItem] = []
+        for feedItemDto in feedResponseDto.feedItems {
+            do {
+                feedItems.append(try FeedItemMapper.toDomain(from: feedItemDto))
+            } catch let error {
+                throw error
+            }
         }
         
         return Account(
@@ -143,7 +139,12 @@ public struct AccountMapper {
     ///
     /// - Parameter from: The domain model object to be converted
     /// - Returns: A validated `PersistenceStore` model object.
-    public static func toPersistence(from object: Account) -> RealmAccount {
+    public static func toPersistence(from object: Account) throws -> RealmAccount {
+        var feed = List<RealmFeedItem>()
+        for feedItem in object.feed {
+            feed.append(try FeedItemMapper.toPersistenceStore(from: feedItem))
+        }
+        
         return RealmAccount(
             uuid: object.accountUid,
             accountType: object.accountType.rawValue,
@@ -151,7 +152,7 @@ public struct AccountMapper {
             currencyType: object.currency.rawValue,
             createdAt: object.createdAt,
             name: object.name,
-            feed: List<RealmFeedItem>()
+            feed: feed
         )
     }
 }

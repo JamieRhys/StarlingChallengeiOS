@@ -17,24 +17,24 @@ public class RealmFeedItem: Object {
     @Persisted public var updatedAt: Date
     @Persisted public var transactionTime: Date
     @Persisted public var settlementTime: Date
-    @Persisted public var retryAllocationUntilTime: Date
+    @Persisted public var retryAllocationUntilTime: Date?
     @Persisted public var source: Int
-    @Persisted public var sourceSubType: Int
+    @Persisted public var sourceSubType: Int?
     @Persisted public var status: Int
-    @Persisted public var transactingApplicationuserUid: UUID
+    @Persisted public var transactingApplicationuserUid: UUID?
     @Persisted public var counterPartyType: Int
     @Persisted public var counterPartyName: String
-    @Persisted public var counterPartySubEntityUid: UUID
-    @Persisted public var counterPartySubEntityName: String
-    @Persisted public var counterPartySubEntityIdentifier: String
-    @Persisted public var counterPartySubEntitySubIdentifier: String
-    @Persisted public var exchangeRate: Int
-    @Persisted public var totalFees: Int
+    @Persisted public var counterPartySubEntityUid: UUID?
+    @Persisted public var counterPartySubEntityName: String?
+    @Persisted public var counterPartySubEntityIdentifier: String?
+    @Persisted public var counterPartySubEntitySubIdentifier: String?
+    @Persisted public var exchangeRate: Int?
+    @Persisted public var totalFees: Int?
     @Persisted public var totalFeeAmount: RealmCurrencyAndAmount?
     @Persisted public var reference: String
     @Persisted public var country: Int
     @Persisted public var spendingCategory: Int
-    @Persisted public var userNote: String
+    @Persisted public var userNote: String?
     @Persisted public var roundUp: RealmAssociatedFeedRoundUp?
     @Persisted public var hasAttachement: Bool
     @Persisted public var hasReceipt: Bool
@@ -48,24 +48,24 @@ public class RealmFeedItem: Object {
         updatedAt: Date,
         transactionTime: Date,
         settlementTime: Date,
-        retryAllocationUntilTime: Date,
+        retryAllocationUntilTime: Date?,
         source: Int,
-        sourceSubType: Int,
+        sourceSubType: Int?,
         status: Int,
-        transactingApplicationuserUid: UUID,
+        transactingApplicationuserUid: UUID?,
         counterPartyType: Int,
         counterPartyName: String,
-        counterPartySubEntityUid: UUID,
-        counterPartySubEntityName: String,
-        counterPartySubEntityIdentifier: String,
-        counterPartySubEntitySubIdentifier: String,
-        exchangeRate: Int,
-        totalFees: Int,
+        counterPartySubEntityUid: UUID?,
+        counterPartySubEntityName: String?,
+        counterPartySubEntityIdentifier: String?,
+        counterPartySubEntitySubIdentifier: String?,
+        exchangeRate: Int?,
+        totalFees: Int?,
         totalFeeAmount: RealmCurrencyAndAmount?,
         reference: String,
         country: Int,
         spendingCategory: Int,
-        userNote: String,
+        userNote: String?,
         roundUp: RealmAssociatedFeedRoundUp? = nil,
         hasAttachement: Bool,
         hasReceipt: Bool

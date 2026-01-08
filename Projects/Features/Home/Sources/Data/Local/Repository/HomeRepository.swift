@@ -14,10 +14,13 @@ import Core
 final class HomeRepository: HomeRepositoryProtocol {
     private let apiService: StarlingBankApiServiceProtocol
     private let persistenceStore: PersistenceStoreProtocol
+    private let isoDateFormatter: ISO8601DateFormatter
     
     init(apiService: StarlingBankApiServiceProtocol, persistenceStore: PersistenceStoreProtocol) {
         self.apiService = apiService
         self.persistenceStore = persistenceStore
+        self.isoDateFormatter = ISO8601DateFormatter()
+        self.isoDateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     }
     
     func fetchAccountHolder(completion: @escaping (Result<AccountHolder, RepositoryErrors>) -> Void) async {
@@ -62,11 +65,13 @@ final class HomeRepository: HomeRepositoryProtocol {
                     }
                 }
                 
+                let changesSince = isoDateFormatter.string(from: Calendar.current.date(byAdding: .dayOfYear, value: -7, to: Date()) ?? Date())
+                
                 let feedResponseDto = await withCheckedContinuation { continuation in
                     apiService.fetchFeed(
                         accountUid: accountDto.accountUid,
                         categoryUid: accountDto.defaultCategory,
-                        changesSince: Calendar.current.date(byAdding: .weekOfYear, value: -7, to: Date())?.ISO8601Format() ?? "",
+                        changesSince: changesSince,
                     ) { result in
                         switch result {
                             case .success(let dto):
@@ -84,7 +89,7 @@ final class HomeRepository: HomeRepositoryProtocol {
                     feedResponseDto: feedResponseDto,
                 )
                 
-                let persistence = AccountHolderMapper.toPersistence(object: domain)
+                let persistence = try AccountHolderMapper.toPersistence(object: domain)
                 
                 _ = try? persistenceStore.save(persistence)
                 
@@ -113,6 +118,8 @@ final class HomeRepository: HomeRepositoryProtocol {
                 case ApiErrors.unknownStatusCode(_):
                     completion(.failure(RepositoryErrors.internalError))
                 case ApiErrors.networkError(_):
+                    completion(.failure(RepositoryErrors.internalError))
+                case ApiErrors.invalidUrl:
                     completion(.failure(RepositoryErrors.internalError))
             }
         } catch let error as MappingErrors {

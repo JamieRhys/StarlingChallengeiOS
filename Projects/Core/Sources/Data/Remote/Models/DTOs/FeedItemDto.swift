@@ -16,24 +16,24 @@ public struct FeedItemDto: Codable {
     public let updatedAt: String
     public let transactionTime: String
     public let settlementTime: String
-    public let retryAllocationUntilTime: String
+    public let retryAllocationUntilTime: String?
     public let source: String
-    public let sourceSubType: String
+    public let sourceSubType: String?
     public let status: String
-    public let transactingApplicationUserUid: String
+    public let transactingApplicationUserUid: String?
     public let counterPartyType: String
     public let counterPartyName: String
-    public let counterPartySubEntityUid: String
-    public let counterPartySubEntityName: String
-    public let counterPartySubEntityIdentifier: String
-    public let counterPartySubEntitySubIdentifier: String
-    public let exchangeRate: Int
-    public let totalFees: Int
+    public let counterPartySubEntityUid: String?
+    public let counterPartySubEntityName: String?
+    public let counterPartySubEntityIdentifier: String?
+    public let counterPartySubEntitySubIdentifier: String?
+    public let exchangeRate: Int?
+    public let totalFees: Int?
     public let totalFeeAmount: CurrencyAndAmountDto?
     public let reference: String
     public let country: String
     public let spendingCategory: String
-    public let userNote: String
+    public let userNote: String?
     public let roundUp: AssociatedFeedRoundUpDto?
     public let hasAttachment: Bool
     public let hasReceipt: Bool
@@ -48,24 +48,24 @@ public struct FeedItemDto: Codable {
         updatedAt: String,
         transactionTime: String,
         settlementTime: String,
-        retryAllocationUntilTime: String,
+        retryAllocationUntilTime: String?,
         source: String,
-        sourceSubType: String,
+        sourceSubType: String?,
         status: String,
-        transactingApplicationUserUid: String,
+        transactingApplicationUserUid: String?,
         counterPartyType: String,
         counterPartyName: String,
-        counterPartySubEntityUid: String,
-        counterPartySubEntityName: String,
-        counterPartySubEntityIdentifier: String,
-        counterPartySubEntitySubIdentifier: String,
-        exchangeRate: Int,
-        totalFees: Int,
+        counterPartySubEntityUid: String?,
+        counterPartySubEntityName: String?,
+        counterPartySubEntityIdentifier: String?,
+        counterPartySubEntitySubIdentifier: String?,
+        exchangeRate: Int?,
+        totalFees: Int?,
         totalFeeAmount: CurrencyAndAmountDto?,
         reference: String,
         country: String,
         spendingCategory: String,
-        userNote: String,
+        userNote: String?,
         roundUp: AssociatedFeedRoundUpDto?,
         hasAttachment: Bool,
         hasReceipt: Bool,
