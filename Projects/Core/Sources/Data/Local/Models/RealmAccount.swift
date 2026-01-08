@@ -33,10 +33,7 @@ public class RealmAccount: Object {
     /// The name of the account. E.g. "Personal" or "Joint".
     @Persisted public var name: String
     
-    /// Flag to tell if this account is the currently selected account.
-    ///
-    /// - Warning: There should only be one account selected at any time.
-    @Persisted public var currentlySelected: Bool
+    @Persisted public var feed: List<RealmFeedItem>
     
     public convenience init(
         uuid: UUID,
@@ -45,7 +42,7 @@ public class RealmAccount: Object {
         currencyType: Int,
         createdAt: Date,
         name: String,
-        currentlySelected: Bool,
+        feed: List<RealmFeedItem>
     ) {
         self.init()
         self.uuid = uuid
@@ -54,6 +51,6 @@ public class RealmAccount: Object {
         self.currencyType = currencyType
         self.createdAt = createdAt
         self.name = name
-        self.currentlySelected = currentlySelected
+        self.feed = feed
     }
 }

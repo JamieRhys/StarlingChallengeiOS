@@ -20,37 +20,54 @@ public struct AccountMapper {
     /// - Returns: A validated `Account` domain model.
     ///
     /// - Note: createdAt is expected to be in an ISO8601 standard format.
-    public static func toDomain(from dto: AccountDto) throws -> Account {
+    public static func toDomain(
+        accountDto: AccountDto,
+        feedResponseDto: FeedResponseDto,
+    ) throws -> Account {
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         
         // Attempt to format the accountUid string to UUID
-        guard let accountUid = UUID(uuidString: dto.accountUid) else {
-            Logger.statistics.error("Failed to format 'accountUid' field into valid UUID: Provided: \(dto.accountUid)")
+        guard let accountUid = UUID(uuidString: accountDto.accountUid) else {
+            Logger.statistics.error("Failed to format 'accountUid' field into valid UUID: Provided: \(accountDto.accountUid)")
             throw MappingErrors.invalidUUIDFormat
         }
         
         // Attempt to convert accountType to AccountType
-        guard let accountType = AccountType.from(string: dto.accountType) else {
-            Logger.statistics.error("Failed to convert Account Type: \(dto.accountType)")
+        guard let accountType = AccountType.from(string: accountDto.accountType) else {
+            Logger.statistics.error("Failed to convert Account Type: \(accountDto.accountType)")
             throw MappingErrors.invalidEnumType
         }
         
         // Attempt to convert defaultCategory to UUID
-        guard let defaultCategory = UUID(uuidString: dto.defaultCategory) else {
-            Logger.statistics.error("Failed to format 'defaultCategory' field into valid UUID: Provided: \(dto.defaultCategory)")
+        guard let defaultCategory = UUID(uuidString: accountDto.defaultCategory) else {
+            Logger.statistics.error("Failed to format 'defaultCategory' field into valid UUID: Provided: \(accountDto.defaultCategory)")
             throw MappingErrors.invalidUUIDFormat
         }
         
         // Attempt to convert currency to CurrencyType
-        guard let currency = CurrencyType.from(string: dto.currency) else {
-            Logger.statistics.error("Failed to convert Currency Type: \(dto.currency)")
+        guard let currency = CurrencyType.from(string: accountDto.currency) else {
+            Logger.statistics.error("Failed to convert Currency Type: \(accountDto.currency)")
             throw MappingErrors.invalidEnumType
         }
         
         // Attempt to format createdAt to ISO8601 Date
-        guard let createdAt = dateFormatter.date(from: dto.createdAt) else {
-            Logger.statistics.error("Failed to format 'createdAt': \(dto.createdAt)")
+        guard let createdAt = dateFormatter.date(from: accountDto.createdAt) else {
+            Logger.statistics.error("Failed to format 'createdAt': \(accountDto.createdAt)")
             throw MappingErrors.invalidDateFormat
+        }
+        
+//        // Iterate through each feed item and map to domain model.
+//        var feedItems: [FeedItem] = []
+//        for feedItemDto in feedResponseDto.feedItems {
+//            do {
+//                feedItems.append(try FeedItemMapper.toDomain(from: feedItemDto))
+//            } catch let error {
+//                throw error
+//            }
+//        }
+        
+        let feedItems = try feedResponseDto.feedItems.map { item in
+            return try FeedItemMapper.toDomain(from: item)
         }
         
         return Account(
@@ -59,29 +76,10 @@ public struct AccountMapper {
             defaultCategory: defaultCategory,
             currency: currency,
             createdAt: createdAt,
-            name: dto.name,
+            name: accountDto.name,
+            feed: feedItems,
         )
     }
-    
-    /// Batch transforms the `AccountDto` model objects into an array of Domain `Account` model objects.
-    ///
-    /// - Parameter from: An array of `AccountDto` model objects to be converted.
-    /// - Returns: An array of `Account` model objects.
-    public static func toDomain(from objects: [AccountDto]) throws -> [Account] {
-        do {
-            var accounts: [Account] = []
-            
-            for object in objects {
-                accounts.append(try toDomain(from: object))
-            }
-            
-            return accounts
-        } catch let error {
-            throw error
-        }
-    }
-    
-    
     
     /// Transforms the `PersistenceStore` model object into a Domain `Account` model object.
     ///
@@ -101,6 +99,14 @@ public struct AccountMapper {
             throw MappingErrors.invalidEnumType
         }
         
+        let feedItems: [FeedItem] = try object.feed.map { item in
+            do {
+                return try FeedItemMapper.toDomain(from: item)
+            } catch let error {
+                throw error
+            }
+        }
+        
         return Account(
             accountUid: object.uuid,
             accountType: accountType,
@@ -108,7 +114,7 @@ public struct AccountMapper {
             currency: currencyType,
             createdAt: object.createdAt,
             name: object.name,
-            currentlySelected: object.currentlySelected,
+            feed: feedItems,
         )
     }
     
@@ -145,21 +151,7 @@ public struct AccountMapper {
             currencyType: object.currency.rawValue,
             createdAt: object.createdAt,
             name: object.name,
-            currentlySelected: object.currentlySelected,
+            feed: List<RealmFeedItem>()
         )
-    }
-    
-    /// Batch transforms the `Account` model objects into an array of Domain `PersistenceStore` model objects.
-    ///
-    /// - Parameter from: An array of `Account` model objects to be converted.
-    /// - Returns: a List of `PersistenceStore` model objects.
-    public static func toPersistence(from objects: [Account]) -> List<RealmAccount> {
-        var accounts: List<RealmAccount> = List<RealmAccount>()
-        
-        for object in objects {
-            accounts.append(toPersistence(from: object))
-        }
-        
-        return accounts
     }
 }

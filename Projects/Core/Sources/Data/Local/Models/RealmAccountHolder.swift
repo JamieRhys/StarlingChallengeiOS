@@ -30,7 +30,7 @@ public class RealmAccountHolder: Object {
     @Persisted public var accountType: Int
     
     /// A list of all accounts held by this individual.
-    @Persisted public var accounts: List<RealmAccount>
+    @Persisted public var account: RealmAccount?
     
     public convenience init(
         uuid: UUID,
@@ -41,7 +41,7 @@ public class RealmAccountHolder: Object {
         email: String,
         phone: String,
         accountType: Int,
-        accounts: List<RealmAccount>
+        account: RealmAccount?
     ) {
         self.init()
         self.uuid = uuid
@@ -52,6 +52,6 @@ public class RealmAccountHolder: Object {
         self.email = email
         self.phone = phone
         self.accountType = accountType
-        self.accounts = accounts
+        self.account = account
     }
 }

@@ -46,38 +46,24 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
     
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
-        var expectedAccounts: [Account] = []
-        for i in 0..<accountsResponseDto.accounts.count {
-            expectedAccounts.append(
-                Account(
-                    accountUid: UUID(uuidString: accountsResponseDto.accounts[i].accountUid)!,
-                    accountType: AccountType.from(string: accountsResponseDto.accounts[i].accountType)!,
-                    defaultCategory: UUID(uuidString: accountsResponseDto.accounts[i].defaultCategory)!,
-                    currency: CurrencyType.from(string: accountsResponseDto.accounts[i].currency)!,
-                    createdAt: isoDateFormatter.date(from: accountsResponseDto.accounts[i].createdAt)!,
-                    name: accountsResponseDto.accounts[i].name
-                )
-            )
-        }
+        let expectedAccount = Account(
+            accountUid: UUID(uuidString: accountDto.accountUid)!,
+            accountType: AccountType.from(string: accountDto.accountType)!,
+            defaultCategory: UUID(uuidString: accountDto.defaultCategory)!,
+            currency: CurrencyType.from(string: accountDto.currency)!,
+            createdAt: isoDateFormatter.date(from: accountDto.createdAt)!,
+            name: accountDto.name,
+            feed: []
+        )
         
         let expected = AccountHolder(
             uuid: UUID(uuidString: accountHolderDto.accountHolderUid)!,
@@ -88,31 +74,23 @@ final class AccountHolderMapperTests: XCTestCase {
             email: individualDto.email,
             phone: individualDto.phone,
             accountType: AccountHolderType.INDIVIDUAL,
-            accounts: [
-                Account(
-                    accountUid: expectedAccounts[0].accountUid,
-                    accountType: expectedAccounts[0].accountType,
-                    defaultCategory: expectedAccounts[0].defaultCategory,
-                    currency: expectedAccounts[0].currency,
-                    createdAt: expectedAccounts[0].createdAt,
-                    name: expectedAccounts[0].name
-                ),
-                Account(
-                    accountUid: expectedAccounts[1].accountUid,
-                    accountType: expectedAccounts[1].accountType,
-                    defaultCategory: expectedAccounts[1].defaultCategory,
-                    currency: expectedAccounts[1].currency,
-                    createdAt: expectedAccounts[1].createdAt,
-                    name: expectedAccounts[1].name
-                ),
-            ]
+            account: Account(
+                accountUid: expectedAccount.accountUid,
+                accountType: expectedAccount.accountType,
+                defaultCategory: expectedAccount.defaultCategory,
+                currency: expectedAccount.currency,
+                createdAt: expectedAccount.createdAt,
+                name: expectedAccount.name,
+                feed: expectedAccount.feed,
+            )
         )
         
         // When
         let actual: AccountHolder = try AccountHolderMapper.toDomain(
             accountHolderDto: accountHolderDto,
             individualDto: individualDto,
-            accountsDto: accountsResponseDto,
+            accountDto: accountDto,
+            feedResponseDto: FeedResponseDto(feedItems: []),
         )
         
         XCTAssertEqual(actual.uuid, expected.uuid)
@@ -123,7 +101,7 @@ final class AccountHolderMapperTests: XCTestCase {
         XCTAssertEqual(actual.email, expected.email)
         XCTAssertEqual(actual.phone, expected.phone)
         XCTAssertEqual(actual.accountType, expected.accountType)
-        XCTAssertEqual(actual.accounts, expected.accounts)
+        XCTAssertEqual(actual.account, expected.account)
     }
     
         // Date of Birth
@@ -144,24 +122,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.invalidDateFormat
         
@@ -170,7 +138,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -193,24 +162,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.invalidDateFormat
         
@@ -219,7 +178,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -244,24 +204,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.invalidUUIDFormat
         
@@ -270,7 +220,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -293,24 +244,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.invalidUUIDFormat
         
@@ -319,7 +260,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -344,24 +286,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.invalidEnumType
         
@@ -370,7 +302,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -393,24 +326,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: dateFormatter.string(from: Date()),
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.invalidEnumType
         
@@ -419,7 +342,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -444,24 +368,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.stringFieldIsNilOrEmpty
         
@@ -470,7 +384,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -495,24 +410,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.stringFieldIsNilOrEmpty
         
@@ -521,7 +426,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -546,24 +452,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.stringFieldIsNilOrEmpty
         
@@ -572,7 +468,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -597,24 +494,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "07900000001",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.stringFieldIsNilOrEmpty
         
@@ -623,7 +510,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -648,24 +536,14 @@ final class AccountHolderMapperTests: XCTestCase {
             phone: "",
         )
         
-        let accountsResponseDto = AccountsResponseDto(accounts: [
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.PRIMARY.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.GBP.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Personal"
-            ),
-            AccountDto(
-                accountUid: UUID().uuidString,
-                accountType: AccountType.ADDITIONAL.toString(),
-                defaultCategory: UUID().uuidString,
-                currency: CurrencyType.EUR.toString(),
-                createdAt: "2025-08-17T21:00:11.853Z",
-                name: "Additional"
-            ),
-        ])
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: "2025-08-17T21:00:11.853Z",
+            name: "Personal"
+        )
         
         let expected = MappingErrors.stringFieldIsNilOrEmpty
         
@@ -674,7 +552,8 @@ final class AccountHolderMapperTests: XCTestCase {
             try AccountHolderMapper.toDomain(
                 accountHolderDto: accountHolderDto,
                 individualDto: individualDto,
-                accountsDto: accountsResponseDto,
+                accountDto: accountDto,
+                feedResponseDto: FeedResponseDto(feedItems: [])
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -687,31 +566,6 @@ final class AccountHolderMapperTests: XCTestCase {
     
     func test_PersistenceStoreToDomain_givenValidParams_whenSuccessfullyMapping_thenReturnsExpectedDomainObject() throws {
         // Setup
-        let psoAccounts = List<RealmAccount>()
-        
-        psoAccounts.append(
-            RealmAccount(
-                uuid: UUID(),
-                accountType: AccountType.PRIMARY.rawValue,
-                defaultCategory: UUID(),
-                currencyType: CurrencyType.GBP.rawValue,
-                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
-                name: "Personal",
-                currentlySelected: true
-            )
-        )
-        psoAccounts.append(
-            RealmAccount(
-                uuid: UUID(),
-                accountType: AccountType.ADDITIONAL.rawValue,
-                defaultCategory: UUID(),
-                currencyType: CurrencyType.EUR.rawValue,
-                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
-                name: "Additional",
-                currentlySelected: true
-            )
-        )
-        
         let pso = RealmAccountHolder(
             uuid: UUID(),
             title: "Mr",
@@ -721,21 +575,16 @@ final class AccountHolderMapperTests: XCTestCase {
             email: "joe.bloggs@example.com",
             phone: "07900000001",
             accountType: AccountHolderType.INDIVIDUAL.rawValue,
-            accounts: psoAccounts,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.ADDITIONAL.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.EUR.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Additional",
+                feed: List<RealmFeedItem>()
+            ),
         )
-        
-        var accounts: [Account] = []
-        
-        for account in psoAccounts {
-            accounts.append(Account(
-                accountUid: account.uuid,
-                accountType: AccountType(rawValue: account.accountType)!,
-                defaultCategory: account.defaultCategory,
-                currency: CurrencyType(rawValue: account.currencyType)!,
-                createdAt: account.createdAt,
-                name: account.name,
-            ))
-        }
         
         let expected = AccountHolder(
             uuid: pso.uuid,
@@ -746,7 +595,15 @@ final class AccountHolderMapperTests: XCTestCase {
             email: pso.email,
             phone: pso.phone,
             accountType: AccountHolderType.INDIVIDUAL,
-            accounts: accounts,
+            account: Account(
+                accountUid: pso.uuid,
+                accountType: AccountType(rawValue: pso.account!.accountType)!,
+                defaultCategory: pso.account!.defaultCategory,
+                currency: CurrencyType(rawValue: pso.account!.currencyType)!,
+                createdAt: pso.account!.createdAt,
+                name: pso.account!.name,
+                feed: []
+            ),
         )
         
         // When
@@ -775,7 +632,15 @@ final class AccountHolderMapperTests: XCTestCase {
             email: "joe.bloggs@example.com",
             phone: "07900000001",
             accountType: -1,
-            accounts: List<RealmAccount>()
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.ADDITIONAL.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.EUR.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Additional",
+                feed: List<RealmFeedItem>()
+            ),
         )
         
         let expected = MappingErrors.invalidEnumType
@@ -797,7 +662,15 @@ final class AccountHolderMapperTests: XCTestCase {
             email: "joe.bloggs@example.com",
             phone: "07900000001",
             accountType: AccountHolderType.allCases.count + 5,
-            accounts: List<RealmAccount>()
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.ADDITIONAL.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.EUR.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Additional",
+                feed: List<RealmFeedItem>()
+            ),
         )
         
         let expected = MappingErrors.invalidEnumType
@@ -821,43 +694,17 @@ final class AccountHolderMapperTests: XCTestCase {
             email: "joe.bloggs@example.com",
             phone: "07900000001",
             accountType: AccountHolderType.INDIVIDUAL,
-            accounts: [
-                Account(
-                    accountUid: UUID(),
-                    accountType: AccountType.PRIMARY,
-                    defaultCategory: UUID(),
-                    currency: CurrencyType.GBP,
-                    createdAt: date,
-                    name: "Personal",
-                    currentlySelected: true
-                ),
-                Account(
-                    accountUid: UUID(),
-                    accountType: AccountType.ADDITIONAL,
-                    defaultCategory: UUID(),
-                    currency: CurrencyType.EUR,
-                    createdAt: date,
-                    name: "Additional",
-                    currentlySelected: false
-                )
-            ]
-        )
-        
-        let psoAccounts = List<RealmAccount>()
-        
-        for account in domain.accounts {
-            psoAccounts.append(
-                RealmAccount(
-                    uuid: account.accountUid,
-                    accountType: account.accountType.rawValue,
-                    defaultCategory: account.defaultCategory,
-                    currencyType: account.currency.rawValue,
-                    createdAt: account.createdAt,
-                    name: account.name,
-                    currentlySelected: account.currentlySelected,
-                )
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: date,
+                name: "Personal",
+                currentlySelected: true,
+                feed: []
             )
-        }
+        )
         
         let expected = RealmAccountHolder(
             uuid: domain.uuid,
@@ -868,7 +715,15 @@ final class AccountHolderMapperTests: XCTestCase {
             email: domain.email,
             phone: domain.phone,
             accountType: domain.accountType.rawValue,
-            accounts: psoAccounts,
+            account: RealmAccount(
+                uuid: domain.account.accountUid,
+                accountType: domain.account.accountType.rawValue,
+                defaultCategory: domain.account.defaultCategory,
+                currencyType: domain.account.currency.rawValue,
+                createdAt: domain.account.createdAt,
+                name: domain.account.name,
+                feed: List<RealmFeedItem>()
+            ),
         )
         
         // When

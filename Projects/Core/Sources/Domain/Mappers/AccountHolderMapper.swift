@@ -25,7 +25,8 @@ public struct AccountHolderMapper {
     public static func toDomain(
         accountHolderDto: AccountHolderDto,
         individualDto: IndividualDto,
-        accountsDto: AccountsResponseDto,
+        accountDto: AccountDto,
+        feedResponseDto: FeedResponseDto,
     ) throws -> AccountHolder {
         // Attempt to format the date of birth string into a valid date.
         dateFormatter.dateFormat = "yyyy-MM-dd"
@@ -46,14 +47,10 @@ public struct AccountHolderMapper {
             throw MappingErrors.invalidEnumType
         }
         
-        // Attempt to convert the account response into an account array
-        var accounts: [Account] = []
-        for account in accountsDto.accounts {
-            do {
-                accounts.append(try AccountMapper.toDomain(from: account))
-            } catch let error {
-                throw error
-            }
+        // Attempt to convert the account dto into an account array
+        guard let account = try? AccountMapper.toDomain(accountDto: accountDto, feedResponseDto: feedResponseDto) else {
+            Logger.statistics.error("Failed to convert Account: \(accountDto)")
+            throw MappingErrors.invalidEmbeddedObject
         }
         
         // Attempt to ascertain if the string fields are nil or empty
@@ -87,7 +84,7 @@ public struct AccountHolderMapper {
             email: individualDto.email,
             phone: individualDto.phone,
             accountType: accountType,
-            accounts: accounts
+            account: account
         )
     }
     
@@ -98,16 +95,18 @@ public struct AccountHolderMapper {
     /// - Returns: A validated `AccountHolder` domain model.
     public static func toDomain(object: RealmAccountHolder) throws -> AccountHolder {
         guard let accountType = AccountHolderType(rawValue: object.accountType) else { throw MappingErrors.invalidEnumType }
-        
-        // Attempt to convert the account response into an account array
-        var accounts: [Account] = []
-        for account in object.accounts {
-            do {
-                accounts.append(try AccountMapper.toDomain(from: account))
-            } catch let error {
-                throw error
+
+        let account: Account = try {
+            if let poAccount = object.account {
+                do {
+                    return try AccountMapper.toDomain(from: poAccount)
+                } catch let error {
+                    throw error
+                }
+            } else {
+                throw MappingErrors.invalidEmbeddedObject
             }
-        }
+        }()
         
         return AccountHolder(
             uuid: object.uuid,
@@ -118,7 +117,7 @@ public struct AccountHolderMapper {
             email: object.email,
             phone: object.phone,
             accountType: accountType,
-            accounts: accounts
+            account: account
         )
     }
     
@@ -127,12 +126,6 @@ public struct AccountHolderMapper {
     /// - Parameter object: The domain  object to be converted.
     /// - Returns: A validated `PersistenceStore` object model.
     public static func toPersistence(object: AccountHolder) -> RealmAccountHolder {
-        // Attempt to convert the account response into an account array
-        var accounts: List<RealmAccount> = List()
-        for account in object.accounts {
-            accounts.append(AccountMapper.toPersistence(from: account))
-        }
-        
         return RealmAccountHolder(
             uuid: object.uuid,
             title: object.title,
@@ -142,7 +135,7 @@ public struct AccountHolderMapper {
             email: object.email,
             phone: object.phone,
             accountType: object.accountType.rawValue,
-            accounts: List<RealmAccount>()
+            account: AccountMapper.toPersistence(from: object.account)
         )
     }
 }
