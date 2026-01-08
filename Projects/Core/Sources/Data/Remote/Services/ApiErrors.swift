@@ -32,6 +32,8 @@ public enum ApiErrors: Error, Equatable {
     /// Network error
     case networkError(Error)
     
+    case invalidUrl
+    
     public static func == (lhs: ApiErrors, rhs: ApiErrors) -> Bool {
         switch (lhs, rhs) {
         case (.unauthorised, .unauthorised):
@@ -50,6 +52,8 @@ public enum ApiErrors: Error, Equatable {
             // Compare error types and localized descriptions
             return type(of: lhsError) == type(of: rhsError) &&
                    lhsError.localizedDescription == rhsError.localizedDescription
+            case (.invalidUrl, .invalidUrl):
+                return true
         default:
             return false
         }

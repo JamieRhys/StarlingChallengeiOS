@@ -11,13 +11,14 @@ import RealmSwift
 
 public final class PersistenceStore: PersistenceStoreProtocol {
     /// Defines the blueprint for how Realm should work.
-    private let configuration: Realm.Configuration
+    private var configuration: Realm.Configuration
     
     /// Initialises `PersistenceStore` either with a default configuration or the one passed in by the caller.
     ///
     /// - Parameter configuration: A customer `Realm.Configuration` configuration.
     public init(configuration: Realm.Configuration = .defaultConfiguration) {
         self.configuration = configuration
+        self.configuration.deleteRealmIfMigrationNeeded = true
         
         // Used for debug purposes only. This is used to find the Realm file located on the test device
         // so that it can be viewed in Realm Studio and verified.

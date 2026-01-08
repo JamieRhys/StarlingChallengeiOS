@@ -36,16 +36,22 @@ public struct FeedItemMapper {
         }
         
         // Attempt to format transactingApplicationUserUid into a valid UUID.
-        guard let transactingApplicationUserUid = UUID(uuidString: dto.transactingApplicationUserUid) else {
-            Logger.statistics.error("Failed to format 'transactingApplicationUserUid' field into valid UUID: Provided: \(dto.transactingApplicationUserUid)")
-            throw MappingErrors.invalidUUIDFormat
-        }
+        let transactingApplicationUserUid: UUID? = {
+             if let transactingApplicationUserUidDto = dto.transactingApplicationUserUid {
+                 return UUID(uuidString: transactingApplicationUserUidDto)
+             } else {
+                 return nil
+             }
+         }()
         
         // Attempt to format counterPartySubEntityUid into a valid UUID.
-        guard let counterPartySubEntityUid = UUID(uuidString: dto.counterPartySubEntityUid) else {
-            Logger.statistics.error("Failed to format 'counterPartySubEntityUid' field into valid UUID: Provided: \(dto.counterPartySubEntityUid)")
-            throw MappingErrors.invalidUUIDFormat
-        }
+        let counterPartySubEntityUid: UUID? = {
+             if let counterPartySubEntityUidDto = dto.counterPartySubEntityUid {
+                 return UUID(uuidString: counterPartySubEntityUidDto)
+             } else {
+                 return nil
+             }
+         }()
         
         // Attempt to convert amount into a valid CurrencyAndAmount.
         guard let amount = try? CurrencyAndAmountMapper.toDomain(from: dto.amount) else {
@@ -84,9 +90,8 @@ public struct FeedItemMapper {
         }
         
         // Attempt to convert sourceSubType into a valid SourceSubType.
-        guard let sourceSubType = SourceSubType.from(string: dto.sourceSubType) else {
-            Logger.statistics.error("Could not convert 'sourceSubType' into a SourceSubType. Provided: \(dto.sourceSubType)")
-            throw MappingErrors.invalidEnumType
+        let sourceSubType: SourceSubType? = dto.sourceSubType.flatMap { typeString in
+            SourceSubType.from(string: typeString)
         }
         
         // Attempt to convert status into a valid StatusType.
@@ -132,9 +137,8 @@ public struct FeedItemMapper {
         }
         
         // Attempt to convert retryAllocationUntilTime string into a valid ISO8601 Date.
-        guard let retryAllocationUntilTime = dateFormatter.date(from: dto.retryAllocationUntilTime) else {
-            Logger.statistics.error("Failed to format 'retryAllocationUntilTime' into Date. Provided: \(dto.retryAllocationUntilTime)")
-            throw MappingErrors.invalidDateFormat
+        let retryAllocationUntilTime: Date? = dto.retryAllocationUntilTime.flatMap { dateString in
+            ISO8601DateFormatter().date(from: dateString)
         }
         
         let roundUp: AssociatedFeedRoundUp? = try {
@@ -223,9 +227,8 @@ public struct FeedItemMapper {
         }
         
         // Attempt to convert sourceSubType into a valid SourceSubType.
-        guard let sourceSubType = SourceSubType(rawValue: object.sourceSubType) else {
-            Logger.statistics.error("Could not convert 'sourceSubType' into a SourceSubType. Provided: \(object.sourceSubType)")
-            throw MappingErrors.invalidEnumType
+        let sourceSubType: SourceSubType? = object.sourceSubType.flatMap { rawValue in
+            SourceSubType(rawValue: rawValue)
         }
         
         // Attempt to convert statusType into a valid StatusType.
@@ -380,7 +383,9 @@ public struct FeedItemMapper {
             settlementTime: object.settlementTime,
             retryAllocationUntilTime: object.retryAllocationUntilTime,
             source: object.source.rawValue,
-            sourceSubType: object.sourceSubType.rawValue,
+            sourceSubType: object.sourceSubType.flatMap { sst in
+                sst.rawValue
+            },
             status: object.status.rawValue,
             transactingApplicationuserUid: object.transactingApplicationUserUid,
             counterPartyType: object.counterPartyType.rawValue,

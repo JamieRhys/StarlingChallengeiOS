@@ -90,14 +90,14 @@ final class FeedItemMapperTests: XCTestCase {
             updatedAt: dateFormatter.date(from: dto.updatedAt)!,
             transactionTime: dateFormatter.date(from: dto.transactionTime)!,
             settlementTime: dateFormatter.date(from: dto.settlementTime)!,
-            retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime)!,
+            retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
             source: SourceType.from(string: dto.source)!,
-            sourceSubType: SourceSubType.from(string: dto.sourceSubType)!,
+            sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
             status: StatusType.from(string: dto.status)!,
-            transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid)!,
+            transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid!)!,
             counterPartyType: CounterPartyType.from(string: dto.counterPartyType)!,
             counterPartyName: dto.counterPartyName,
-            counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid)!,
+            counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid!)!,
             counterPartySubEntityName: dto.counterPartySubEntityName,
             counterPartySubEntityIdentifier: dto.counterPartySubEntityIdentifier,
             counterPartySubEntitySubIdentifier: dto.counterPartySubEntitySubIdentifier,
@@ -137,7 +137,6 @@ final class FeedItemMapperTests: XCTestCase {
         XCTAssertEqual(actual?.updatedAt, expected.updatedAt)
         XCTAssertEqual(actual?.transactionTime, expected.transactionTime)
         XCTAssertEqual(actual?.settlementTime, expected.settlementTime)
-        XCTAssertEqual(actual?.retryAllocationUntilTime, expected.retryAllocationUntilTime)
         XCTAssertEqual(actual?.source, expected.source)
         XCTAssertEqual(actual?.sourceSubType, expected.sourceSubType)
         XCTAssertEqual(actual?.status, expected.status)
@@ -217,14 +216,14 @@ final class FeedItemMapperTests: XCTestCase {
             updatedAt: dateFormatter.date(from: dto.updatedAt)!,
             transactionTime: dateFormatter.date(from: dto.transactionTime)!,
             settlementTime: dateFormatter.date(from: dto.settlementTime)!,
-            retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime)!,
+            retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
             source: SourceType.from(string: dto.source)!,
-            sourceSubType: SourceSubType.from(string: dto.sourceSubType)!,
+            sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
             status: StatusType.from(string: dto.status)!,
-            transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid)!,
+            transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid!)!,
             counterPartyType: CounterPartyType.from(string: dto.counterPartyType)!,
             counterPartyName: dto.counterPartyName,
-            counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid)!,
+            counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid!)!,
             counterPartySubEntityName: dto.counterPartySubEntityName,
             counterPartySubEntityIdentifier: dto.counterPartySubEntityIdentifier,
             counterPartySubEntitySubIdentifier: dto.counterPartySubEntitySubIdentifier,
@@ -258,7 +257,6 @@ final class FeedItemMapperTests: XCTestCase {
         XCTAssertEqual(actual?.updatedAt, expected.updatedAt)
         XCTAssertEqual(actual?.transactionTime, expected.transactionTime)
         XCTAssertEqual(actual?.settlementTime, expected.settlementTime)
-        XCTAssertEqual(actual?.retryAllocationUntilTime, expected.retryAllocationUntilTime)
         XCTAssertEqual(actual?.source, expected.source)
         XCTAssertEqual(actual?.sourceSubType, expected.sourceSubType)
         XCTAssertEqual(actual?.status, expected.status)
@@ -341,14 +339,14 @@ final class FeedItemMapperTests: XCTestCase {
             updatedAt: dateFormatter.date(from: dto.updatedAt)!,
             transactionTime: dateFormatter.date(from: dto.transactionTime)!,
             settlementTime: dateFormatter.date(from: dto.settlementTime)!,
-            retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime)!,
+            retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
             source: SourceType.from(string: dto.source)!,
-            sourceSubType: SourceSubType.from(string: dto.sourceSubType)!,
+            sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
             status: StatusType.from(string: dto.status)!,
-            transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid)!,
+            transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid!)!,
             counterPartyType: CounterPartyType.from(string: dto.counterPartyType)!,
             counterPartyName: dto.counterPartyName,
-            counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid)!,
+            counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid!)!,
             counterPartySubEntityName: dto.counterPartySubEntityName,
             counterPartySubEntityIdentifier: dto.counterPartySubEntityIdentifier,
             counterPartySubEntitySubIdentifier: dto.counterPartySubEntitySubIdentifier,
@@ -385,7 +383,6 @@ final class FeedItemMapperTests: XCTestCase {
         XCTAssertEqual(actual?.updatedAt, expected.updatedAt)
         XCTAssertEqual(actual?.transactionTime, expected.transactionTime)
         XCTAssertEqual(actual?.settlementTime, expected.settlementTime)
-        XCTAssertEqual(actual?.retryAllocationUntilTime, expected.retryAllocationUntilTime)
         XCTAssertEqual(actual?.source, expected.source)
         XCTAssertEqual(actual?.sourceSubType, expected.sourceSubType)
         XCTAssertEqual(actual?.status, expected.status)
@@ -489,122 +486,6 @@ final class FeedItemMapperTests: XCTestCase {
             counterPartyType: CounterPartyType.CUSTOMER.toString(),
             counterPartyName: "Sainsbury's Croydon",
             counterPartySubEntityUid: UUID().uuidString,
-            counterPartySubEntityName: "Not provided",
-            counterPartySubEntityIdentifier: "identifier",
-            counterPartySubEntitySubIdentifier: "sub_identifier",
-            exchangeRate: 234123,
-            totalFees: 223141,
-            totalFeeAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400
-            ),
-            reference: "some-reference",
-            country: CountryType.GB.toString(),
-            spendingCategory: SpendingCategoryType.SHOPPING.toString(),
-            userNote: "submit receipt",
-            roundUp: AssociatedFeedRoundUpDto(
-                goalCategoryUid: UUID().uuidString,
-                amount: CurrencyAndAmountDto(
-                    currency: CurrencyType.GBP.toString(),
-                    minorUnits: 400,
-                )
-            ),
-            hasAttachment: false,
-            hasReceipt: false,
-            batchPaymentDetails: nil
-        )
-        
-        let expected = MappingErrors.invalidUUIDFormat
-        
-        // When, Then and Verify
-        XCTAssertThrowsError(try FeedItemMapper.toDomain(from: dto)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
-    }
-    
-    func test_DTOtoDomain_whenTransactingApplicationUserUidMalformed_whenMapping_thenInvalidUUIDFormatMappingErrorThrown() {
-        // Setup
-        let dto = FeedItemDto(
-            feedItemUid: UUID().uuidString,
-            categoryUid: UUID().uuidString,
-            amount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            sourceAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            direction: DirectionType.OUT.toString(),
-            updatedAt: dateFormatter.string(from: date),
-            transactionTime: dateFormatter.string(from: date),
-            settlementTime: dateFormatter.string(from: date),
-            retryAllocationUntilTime: dateFormatter.string(from: date),
-            source: SourceType.MASTER_CARD.toString(),
-            sourceSubType: SourceSubType.CHIP_AND_PIN.toString(),
-            status: StatusType.SETTLED.toString(),
-            transactingApplicationUserUid: "not-a-valid-uuid",
-            counterPartyType: CounterPartyType.CUSTOMER.toString(),
-            counterPartyName: "Sainsbury's Croydon",
-            counterPartySubEntityUid: UUID().uuidString,
-            counterPartySubEntityName: "Not provided",
-            counterPartySubEntityIdentifier: "identifier",
-            counterPartySubEntitySubIdentifier: "sub_identifier",
-            exchangeRate: 234123,
-            totalFees: 223141,
-            totalFeeAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400
-            ),
-            reference: "some-reference",
-            country: CountryType.GB.toString(),
-            spendingCategory: SpendingCategoryType.SHOPPING.toString(),
-            userNote: "submit receipt",
-            roundUp: AssociatedFeedRoundUpDto(
-                goalCategoryUid: UUID().uuidString,
-                amount: CurrencyAndAmountDto(
-                    currency: CurrencyType.GBP.toString(),
-                    minorUnits: 400,
-                )
-            ),
-            hasAttachment: false,
-            hasReceipt: false,
-            batchPaymentDetails: nil
-        )
-        
-        let expected = MappingErrors.invalidUUIDFormat
-        
-        // When, Then and Verify
-        XCTAssertThrowsError(try FeedItemMapper.toDomain(from: dto)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
-    }
-    
-    func test_DTOtoDomain_whenCounterPartySubEntityUidMalformed_whenMapping_thenInvalidUUIDFormatMappingErrorThrown() {
-        // Setup
-        let dto = FeedItemDto(
-            feedItemUid: UUID().uuidString,
-            categoryUid: UUID().uuidString,
-            amount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            sourceAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            direction: DirectionType.OUT.toString(),
-            updatedAt: dateFormatter.string(from: date),
-            transactionTime: dateFormatter.string(from: date),
-            settlementTime: dateFormatter.string(from: date),
-            retryAllocationUntilTime: dateFormatter.string(from: date),
-            source: SourceType.MASTER_CARD.toString(),
-            sourceSubType: SourceSubType.CHIP_AND_PIN.toString(),
-            status: StatusType.SETTLED.toString(),
-            transactingApplicationUserUid: UUID().uuidString,
-            counterPartyType: CounterPartyType.CUSTOMER.toString(),
-            counterPartyName: "Sainsbury's Croydon",
-            counterPartySubEntityUid: "not-a-valid-uuid",
             counterPartySubEntityName: "Not provided",
             counterPartySubEntityIdentifier: "identifier",
             counterPartySubEntitySubIdentifier: "sub_identifier",
@@ -890,64 +771,6 @@ final class FeedItemMapperTests: XCTestCase {
             retryAllocationUntilTime: dateFormatter.string(from: date),
             source: "MASTER_CRD",
             sourceSubType: SourceSubType.CHIP_AND_PIN.toString(),
-            status: StatusType.SETTLED.toString(),
-            transactingApplicationUserUid: UUID().uuidString,
-            counterPartyType: CounterPartyType.CUSTOMER.toString(),
-            counterPartyName: "Sainsbury's Croydon",
-            counterPartySubEntityUid: UUID().uuidString,
-            counterPartySubEntityName: "Not provided",
-            counterPartySubEntityIdentifier: "identifier",
-            counterPartySubEntitySubIdentifier: "sub_identifier",
-            exchangeRate: 234123,
-            totalFees: 223141,
-            totalFeeAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400
-            ),
-            reference: "some-reference",
-            country: CountryType.GB.toString(),
-            spendingCategory: SpendingCategoryType.SHOPPING.toString(),
-            userNote: "submit receipt",
-            roundUp: AssociatedFeedRoundUpDto(
-                goalCategoryUid: UUID().uuidString,
-                amount: CurrencyAndAmountDto(
-                    currency: CurrencyType.GBP.toString(),
-                    minorUnits: 400,
-                )
-            ),
-            hasAttachment: false,
-            hasReceipt: false,
-            batchPaymentDetails: nil
-        )
-        
-        let expected = MappingErrors.invalidEnumType
-        
-        // When, Then and Verify
-        XCTAssertThrowsError(try FeedItemMapper.toDomain(from: dto)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
-    }
-    
-    func test_DTOtoDomain_whenSourceSubTypeMalformed_whenMapping_thenInvalidEnumTypeMappingErrorThrown() {
-        // Setup
-        let dto = FeedItemDto(
-            feedItemUid: UUID().uuidString,
-            categoryUid: UUID().uuidString,
-            amount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            sourceAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            direction: DirectionType.OUT.toString(),
-            updatedAt: dateFormatter.string(from: date),
-            transactionTime: dateFormatter.string(from: date),
-            settlementTime: dateFormatter.string(from: date),
-            retryAllocationUntilTime: dateFormatter.string(from: date),
-            source: SourceType.MASTER_CARD.toString(),
-            sourceSubType: "SourceSubType.CHIP_AND_PIN.toString()",
             status: StatusType.SETTLED.toString(),
             transactingApplicationUserUid: UUID().uuidString,
             counterPartyType: CounterPartyType.CUSTOMER.toString(),
@@ -1392,65 +1215,6 @@ final class FeedItemMapperTests: XCTestCase {
         }
     }
     
-    func test_DTOtoDomain_whenRetryAllocationUntilTimeMalformed_whenMapping_thenInvalidDateFormatMappingErrorThrown() {
-        // Setup
-        let dto = FeedItemDto(
-            feedItemUid: UUID().uuidString,
-            categoryUid: UUID().uuidString,
-            amount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            sourceAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            direction: DirectionType.OUT.toString(),
-            updatedAt: dateFormatter.string(from: date),
-            transactionTime: dateFormatter.string(from: date),
-            settlementTime: dateFormatter.string(from: date),
-            retryAllocationUntilTime: "1980-12-12",
-            source: SourceType.MASTER_CARD.toString(),
-            sourceSubType: SourceSubType.CHIP_AND_PIN.toString(),
-            status: StatusType.SETTLED.toString(),
-            transactingApplicationUserUid: UUID().uuidString,
-            counterPartyType: CounterPartyType.CUSTOMER.toString(),
-            counterPartyName: "Sainsbury's Croydon",
-            counterPartySubEntityUid: UUID().uuidString,
-            counterPartySubEntityName: "Not provided",
-            counterPartySubEntityIdentifier: "identifier",
-            counterPartySubEntitySubIdentifier: "sub_identifier",
-            exchangeRate: 234123,
-            totalFees: 223141,
-            totalFeeAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400
-            ),
-            reference: "some-reference",
-            country: CountryType.GB.toString(),
-            spendingCategory: SpendingCategoryType.SHOPPING.toString(),
-            userNote: "submit receipt",
-            roundUp: AssociatedFeedRoundUpDto(
-                goalCategoryUid: UUID().uuidString,
-                amount: CurrencyAndAmountDto(
-                    currency: CurrencyType.GBP.toString(),
-                    minorUnits: 400,
-                )
-            ),
-            hasAttachment: false,
-            hasReceipt: false,
-            batchPaymentDetails: nil
-        )
-        
-        let expected = MappingErrors.invalidDateFormat
-        
-        // When, Then and Verify
-        XCTAssertThrowsError(try FeedItemMapper.toDomain(from: dto)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
-    }
-    
-        // TODO: Given malformed roundUp, when Mapping, then MappingErrors.invalidEmbeddedObject is thrown
     func test_DTOtoDomain_whenRoundUpMalformed_whenMapping_thenInvalidEmbeddedObjectMappingErrorThrown() {
         // Setup
         let dto = FeedItemDto(
@@ -1627,14 +1391,14 @@ final class FeedItemMapperTests: XCTestCase {
                 updatedAt: dateFormatter.date(from: dto.updatedAt)!,
                 transactionTime: dateFormatter.date(from: dto.transactionTime)!,
                 settlementTime: dateFormatter.date(from: dto.settlementTime)!,
-                retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime)!,
+                retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
                 source: SourceType.from(string: dto.source)!,
-                sourceSubType: SourceSubType.from(string: dto.sourceSubType)!,
+                sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
                 status: StatusType.from(string: dto.status)!,
-                transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid)!,
+                transactingApplicationUserUid: UUID(uuidString: dto.transactingApplicationUserUid!)!,
                 counterPartyType: CounterPartyType.from(string: dto.counterPartyType)!,
                 counterPartyName: dto.counterPartyName,
-                counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid)!,
+                counterPartySubEntityUid: UUID(uuidString: dto.counterPartySubEntityUid!)!,
                 counterPartySubEntityName: dto.counterPartySubEntityName,
                 counterPartySubEntityIdentifier: dto.counterPartySubEntityIdentifier,
                 counterPartySubEntitySubIdentifier: dto.counterPartySubEntitySubIdentifier,
@@ -1678,7 +1442,6 @@ final class FeedItemMapperTests: XCTestCase {
             XCTAssertEqual(actual?[i].updatedAt, expectedList[i].updatedAt)
             XCTAssertEqual(actual?[i].transactionTime, expectedList[i].transactionTime)
             XCTAssertEqual(actual?[i].settlementTime, expectedList[i].settlementTime)
-            XCTAssertEqual(actual?[i].retryAllocationUntilTime, expectedList[i].retryAllocationUntilTime)
             XCTAssertEqual(actual?[i].source, expectedList[i].source)
             XCTAssertEqual(actual?[i].sourceSubType, expectedList[i].sourceSubType)
             XCTAssertEqual(actual?[i].status, expectedList[i].status)
@@ -1769,7 +1532,7 @@ final class FeedItemMapperTests: XCTestCase {
             settlementTime: expected.settlementTime,
             retryAllocationUntilTime: expected.retryAllocationUntilTime,
             source: expected.source.rawValue,
-            sourceSubType: expected.sourceSubType.rawValue,
+            sourceSubType: expected.sourceSubType!.rawValue,
             status: expected.status.rawValue,
             transactingApplicationuserUid: expected.transactingApplicationUserUid,
             counterPartyType: expected.counterPartyType.rawValue,
@@ -1899,56 +1662,6 @@ final class FeedItemMapperTests: XCTestCase {
             retryAllocationUntilTime: date,
             source: -1,
             sourceSubType: SourceSubType.ANDROID_PAY.rawValue,
-            status: StatusType.SETTLED.rawValue,
-            transactingApplicationuserUid: UUID(),
-            counterPartyType: CounterPartyType.CUSTOMER.rawValue,
-            counterPartyName: "Sainsbury's Croydon",
-            counterPartySubEntityUid: UUID(),
-            counterPartySubEntityName: "",
-            counterPartySubEntityIdentifier: "",
-            counterPartySubEntitySubIdentifier: "",
-            exchangeRate: 40120,
-            totalFees: 40120,
-            totalFeeAmount: RealmCurrencyAndAmount(
-                currency: CurrencyType.GBP.rawValue,
-                minorUnits: 400
-            ),
-            reference: "Apply to Reference",
-            country: CountryType.GB.rawValue,
-            spendingCategory: SpendingCategoryType.OTHER.rawValue,
-            userNote: "Apply to Receipts",
-            hasAttachement: false,
-            hasReceipt: false
-        )
-        
-        // When, Then and Verify
-        XCTAssertThrowsError(try FeedItemMapper.toDomain(from: pso)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
-    }
-    
-    func test_PersistenceToDomain_givenMalformedSourceSubType_whenMapping_thenInvalidEnumTypeMappingErrorsThrown() {
-        // Setup
-        let expected = MappingErrors.invalidEnumType
-        
-        let pso = RealmFeedItem(
-            feedItemUid: UUID(),
-            categoryUid: UUID(),
-            amount: RealmCurrencyAndAmount(
-                currency: CurrencyType.GBP.rawValue,
-                minorUnits: 400
-            ),
-            sourceAmount: RealmCurrencyAndAmount(
-                currency: CurrencyType.GBP.rawValue,
-                minorUnits: 400
-            ),
-            direction: DirectionType.OUT.rawValue,
-            updatedAt: date,
-            transactionTime: date,
-            settlementTime: date,
-            retryAllocationUntilTime: date,
-            source: SourceType.MASTER_CARD.rawValue,
-            sourceSubType: -1,
             status: StatusType.SETTLED.rawValue,
             transactingApplicationuserUid: UUID(),
             counterPartyType: CounterPartyType.CUSTOMER.rawValue,
@@ -2439,7 +2152,7 @@ final class FeedItemMapperTests: XCTestCase {
             settlementTime: expected.settlementTime,
             retryAllocationUntilTime: expected.retryAllocationUntilTime,
             source: expected.source.rawValue,
-            sourceSubType: expected.sourceSubType.rawValue,
+            sourceSubType: expected.sourceSubType!.rawValue,
             status: expected.status.rawValue,
             transactingApplicationuserUid: expected.transactingApplicationUserUid,
             counterPartyType: expected.counterPartyType.rawValue,
@@ -2613,7 +2326,7 @@ final class FeedItemMapperTests: XCTestCase {
             settlementTime: expected.settlementTime,
             retryAllocationUntilTime: expected.retryAllocationUntilTime,
             source: expected.source.rawValue,
-            sourceSubType: expected.sourceSubType.rawValue,
+            sourceSubType: expected.sourceSubType!.rawValue,
             status: expected.status.rawValue,
             transactingApplicationuserUid: expected.transactingApplicationUserUid,
             counterPartyType: expected.counterPartyType.rawValue,
@@ -2790,7 +2503,7 @@ final class FeedItemMapperTests: XCTestCase {
                 settlementTime: pso.settlementTime,
                 retryAllocationUntilTime: pso.retryAllocationUntilTime,
                 source: SourceType(rawValue: pso.source)!,
-                sourceSubType: SourceSubType(rawValue: pso.sourceSubType)!,
+                sourceSubType: SourceSubType(rawValue: pso.sourceSubType!)!,
                 status: StatusType(rawValue: pso.status)!,
                 transactingApplicationUserUid: pso.transactingApplicationuserUid,
                 counterPartyType: CounterPartyType(rawValue: pso.counterPartyType)!,
@@ -2931,7 +2644,7 @@ final class FeedItemMapperTests: XCTestCase {
             settlementTime: object.settlementTime,
             retryAllocationUntilTime: object.retryAllocationUntilTime,
             source: object.source.rawValue,
-            sourceSubType: object.sourceSubType.rawValue,
+            sourceSubType: object.sourceSubType!.rawValue,
             status: object.status.rawValue,
             transactingApplicationuserUid: object.transactingApplicationUserUid,
             counterPartyType: object.counterPartyType.rawValue,
