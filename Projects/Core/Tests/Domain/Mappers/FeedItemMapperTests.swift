@@ -18,6 +18,7 @@ final class FeedItemMapperTests: XCTestCase {
     override func setUp() {
         date = Date()
         dateFormatter = ISO8601DateFormatter()
+        dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     }
     
 // MARK: - Tests
@@ -38,10 +39,10 @@ final class FeedItemMapperTests: XCTestCase {
                 minorUnits: 400,
             ),
             direction: DirectionType.OUT.toString(),
-            updatedAt: dateFormatter.string(from: date),
-            transactionTime: dateFormatter.string(from: date),
-            settlementTime: dateFormatter.string(from: date),
-            retryAllocationUntilTime: dateFormatter.string(from: date),
+            updatedAt: "2025-08-17T21:00:11.853Z",
+            transactionTime: "2025-08-17T21:00:11.853Z",
+            settlementTime: "2025-08-17T21:00:11.853Z",
+            retryAllocationUntilTime: "2025-08-17T21:00:11.853Z",
             source: SourceType.MASTER_CARD.toString(),
             sourceSubType: SourceSubType.CHIP_AND_PIN.toString(),
             status: StatusType.SETTLED.toString(),

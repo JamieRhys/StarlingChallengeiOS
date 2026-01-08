@@ -47,13 +47,32 @@ final class HomeRepository: HomeRepositoryProtocol {
                     }
                 }
                 
-                let accountsDto = try await withCheckedThrowingContinuation { continuation in
+                let accountDto: AccountDto = try await withCheckedThrowingContinuation { continuation in
                     apiService.fetchAccounts { result in
                         switch result {
                             case .success(let dtos):
-                                continuation.resume(returning: dtos)
+                                if let account = dtos.accounts.first {
+                                    continuation.resume(returning: account)
+                                } else {
+                                    continuation.resume(throwing: RepositoryErrors.missingAccountInformationError)
+                                }
                             case .failure(let error):
                                 continuation.resume(throwing: error)
+                        }
+                    }
+                }
+                
+                let feedResponseDto = await withCheckedContinuation { continuation in
+                    apiService.fetchFeed(
+                        accountUid: accountDto.accountUid,
+                        categoryUid: accountDto.defaultCategory,
+                        changesSince: Calendar.current.date(byAdding: .weekOfYear, value: -7, to: Date())?.ISO8601Format() ?? "",
+                    ) { result in
+                        switch result {
+                            case .success(let dto):
+                                continuation.resume(returning: dto)
+                            case .failure(_):
+                                continuation.resume(returning: FeedResponseDto(feedItems: []))
                         }
                     }
                 }
@@ -61,7 +80,8 @@ final class HomeRepository: HomeRepositoryProtocol {
                 let domain = try AccountHolderMapper.toDomain(
                     accountHolderDto: accountHolderDto,
                     individualDto: individualDto,
-                    accountsDto: accountsDto,
+                    accountDto: accountDto,
+                    feedResponseDto: feedResponseDto,
                 )
                 
                 let persistence = AccountHolderMapper.toPersistence(object: domain)
@@ -90,7 +110,7 @@ final class HomeRepository: HomeRepositoryProtocol {
                     completion(.failure(RepositoryErrors.missingAccountInformationError))
                 case ApiErrors.internalServerError:
                     completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.unknownStatusCode(let statusCode):
+                case ApiErrors.unknownStatusCode(_):
                     completion(.failure(RepositoryErrors.internalError))
                 case ApiErrors.networkError(_):
                     completion(.failure(RepositoryErrors.internalError))

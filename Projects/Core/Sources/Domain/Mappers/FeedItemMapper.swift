@@ -21,6 +21,8 @@ public struct FeedItemMapper {
     ///
     /// - Note: All Dates are expected to be in ISO8601 standard format.
     public static func toDomain(from dto: FeedItemDto) throws -> FeedItem {
+        dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        
         // Attempt to format feedItemUid to a valid UUID.
         guard let feedItemUid = UUID(uuidString: dto.feedItemUid) else {
             Logger.statistics.error("Failed to format 'feedItemUid' field into valid UUID: Provided: \(dto.feedItemUid)")
@@ -60,7 +62,7 @@ public struct FeedItemMapper {
        let totalFeeAmount: CurrencyAndAmount? = try {
             if let totalFeeAmountDTO = dto.totalFeeAmount {
                 do {
-                    return try CurrencyAndAmountMapper.toDomain(from: dto.totalFeeAmount!)
+                    return try CurrencyAndAmountMapper.toDomain(from: totalFeeAmountDTO)
                 } catch {
                     throw MappingErrors.invalidEmbeddedObject
                 }
@@ -90,12 +92,6 @@ public struct FeedItemMapper {
         // Attempt to convert status into a valid StatusType.
         guard let status = StatusType.from(string: dto.status) else {
             Logger.statistics.error("Could not convert 'status' into a StatusType. Provided: \(dto.status)")
-            throw MappingErrors.invalidEnumType
-        }
-        
-        // Attempt to convert counterPartyType into a valid CounterPartyType.
-        guard let counterPartyType = CounterPartyType.from(string: dto.counterPartyType) else {
-            Logger.statistics.error("Could not convert 'counterPartyType' into a CounterPartyType. Provided: \(dto.counterPartyType)")
             throw MappingErrors.invalidEnumType
         }
         

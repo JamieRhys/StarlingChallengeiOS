@@ -15,6 +15,7 @@ public struct Account: Equatable {
     public let createdAt: Date
     public let name: String
     public let currentlySelected: Bool
+    public let feed: [FeedItem]
     
     public init(
         accountUid: UUID,
@@ -23,7 +24,8 @@ public struct Account: Equatable {
         currency: CurrencyType,
         createdAt: Date,
         name: String,
-        currentlySelected: Bool = false
+        currentlySelected: Bool = false,
+        feed: [FeedItem]
     ) {
         self.accountUid = accountUid
         self.accountType = accountType
@@ -32,5 +34,6 @@ public struct Account: Equatable {
         self.createdAt = createdAt
         self.name = name
         self.currentlySelected = currentlySelected
+        self.feed = feed
     }
 }
