@@ -36,4 +36,15 @@ public struct Account: Equatable {
         self.currentlySelected = currentlySelected
         self.feed = feed
     }
+    
+    public static func ==(lhs: Account, rhs: Account) -> Bool {
+        return lhs.accountUid == rhs.accountUid &&
+        lhs.accountType == rhs.accountType &&
+        lhs.defaultCategory == rhs.defaultCategory &&
+        lhs.currency == rhs.currency &&
+        lhs.createdAt == rhs.createdAt &&
+        lhs.name == rhs.name &&
+        lhs.currentlySelected == rhs.currentlySelected &&
+        lhs.feed == rhs.feed
+    }
 }
