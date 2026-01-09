@@ -58,4 +58,11 @@ public protocol StarlingBankApiServiceProtocol {
         changesSince: String,
         completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
     )
+    
+    /// Fetches the `BalanceDto` for the provided account UUID.
+    ///
+    /// - Parameters:
+    ///     - accountUid: The account unique identifier as a `String` type. This points to the chosen account to acquire thet `BalanceDto`.
+    ///     - completion: The completion handler called with either the decoded `BalanceDto` if successful, or an error if the request fails.
+    func fetchBalance(accountUid: String, completion: @escaping (Result<BalanceDto, ApiErrors>) -> Void)
 }

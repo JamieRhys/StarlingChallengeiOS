@@ -77,6 +77,18 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
             )
     }
     
+    public func fetchBalance(accountUid: String, completion: @escaping (Result<BalanceDto, ApiErrors>) -> Void) {
+        performRequest(
+            path: "accounts/\(accountUid)/balance",
+            additionalHeaders: [:],
+            method: .get,
+            type: BalanceDto.self,
+            completion: completion
+        )
+    }
+    
+// MARK: - Perform Request Utility
+    
     func performRequest<T: Codable>(
         path: String,
         queryItems: [URLQueryItem]? = nil,
