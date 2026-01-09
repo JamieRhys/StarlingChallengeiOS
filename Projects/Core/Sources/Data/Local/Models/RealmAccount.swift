@@ -35,6 +35,8 @@ public class RealmAccount: Object {
     
     @Persisted public var feed: List<RealmFeedItem>
     
+    @Persisted public var balance: RealmBalance?
+    
     public convenience init(
         uuid: UUID,
         accountType: Int,
@@ -42,7 +44,8 @@ public class RealmAccount: Object {
         currencyType: Int,
         createdAt: Date,
         name: String,
-        feed: List<RealmFeedItem>
+        feed: List<RealmFeedItem>,
+        balance: RealmBalance
     ) {
         self.init()
         self.uuid = uuid
@@ -52,5 +55,6 @@ public class RealmAccount: Object {
         self.createdAt = createdAt
         self.name = name
         self.feed = feed
+        self.balance = balance
     }
 }
