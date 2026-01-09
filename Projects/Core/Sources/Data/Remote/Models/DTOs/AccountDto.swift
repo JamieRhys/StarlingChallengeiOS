@@ -31,6 +31,15 @@ public struct AccountDto: Codable, Equatable {
         self.createdAt = createdAt
         self.name = name
     }
+    
+    public static func ==(lhs: AccountDto, rhs: AccountDto) -> Bool {
+        return lhs.accountUid == rhs.accountUid &&
+        lhs.accountType == rhs.accountType &&
+        lhs.defaultCategory == rhs.defaultCategory &&
+        lhs.currency == rhs.currency &&
+        lhs.createdAt == rhs.createdAt &&
+        lhs.name == rhs.name
+    }
 }
 
 public struct AccountsResponseDto: Codable, Equatable {
