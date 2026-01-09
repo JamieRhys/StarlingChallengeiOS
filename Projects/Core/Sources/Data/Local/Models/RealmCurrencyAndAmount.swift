@@ -24,4 +24,9 @@ public class RealmCurrencyAndAmount: EmbeddedObject {
         self.currency = currency
         self.minorUnits = minorUnits
     }
+    
+    public static func ==(lhs: RealmCurrencyAndAmount, rhs: RealmCurrencyAndAmount) -> Bool {
+        return (lhs.currency == rhs.currency) &&
+        (lhs.minorUnits == rhs.minorUnits)
+    }
 }

@@ -15,4 +15,8 @@ public struct CurrencyAndAmount: Equatable {
         self.currency = currency
         self.minorUnits = minorUnits
     }
+    
+    public static func ==(lhs: CurrencyAndAmount, rhs: CurrencyAndAmount) -> Bool {
+        return (lhs.currency == rhs.currency) && (lhs.minorUnits == rhs.minorUnits)
+    }
 }
