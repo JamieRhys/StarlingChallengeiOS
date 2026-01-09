@@ -82,11 +82,23 @@ final class HomeRepository: HomeRepositoryProtocol {
                     }
                 }
                 
+                let balanceDto = try await withCheckedThrowingContinuation { continuation in
+                    apiService.fetchBalance(accountUid: accountDto.accountUid) { result in
+                        switch result {
+                            case .success(let dto):
+                                continuation.resume(returning: dto)
+                            case .failure(let error):
+                                continuation.resume(throwing: error)
+                        }
+                    }
+                }
+                
                 let domain = try AccountHolderMapper.toDomain(
                     accountHolderDto: accountHolderDto,
                     individualDto: individualDto,
                     accountDto: accountDto,
                     feedResponseDto: feedResponseDto,
+                    balanceDto: balanceDto,
                 )
                 
                 let persistence = try AccountHolderMapper.toPersistence(object: domain)

@@ -23,6 +23,7 @@ public struct AccountMapper {
     public static func toDomain(
         accountDto: AccountDto,
         feedResponseDto: FeedResponseDto,
+        balanceDto: BalanceDto,
     ) throws -> Account {
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         
@@ -56,7 +57,7 @@ public struct AccountMapper {
             throw MappingErrors.invalidDateFormat
         }
         
-//        // Iterate through each feed item and map to domain model.
+        // Iterate through each feed item and map to domain model.
         var feedItems: [FeedItem] = []
         for feedItemDto in feedResponseDto.feedItems {
             do {
@@ -66,6 +67,8 @@ public struct AccountMapper {
             }
         }
         
+        let balances = try BalanceMapper.toDomain(from: balanceDto)
+        
         return Account(
             accountUid: accountUid,
             accountType: accountType,
@@ -74,6 +77,7 @@ public struct AccountMapper {
             createdAt: createdAt,
             name: accountDto.name,
             feed: feedItems,
+            balance: balances,
         )
     }
     
@@ -103,6 +107,14 @@ public struct AccountMapper {
             }
         }
         
+        let balance: Balance = try {
+            if let poBalance = object.balance {
+                return try BalanceMapper.toDomain(from: poBalance)
+            } else {
+                throw MappingErrors.invalidEmbeddedObject
+            }
+        }()
+        
         return Account(
             accountUid: object.uuid,
             accountType: accountType,
@@ -111,6 +123,7 @@ public struct AccountMapper {
             createdAt: object.createdAt,
             name: object.name,
             feed: feedItems,
+            balance: balance
         )
     }
     
@@ -152,7 +165,8 @@ public struct AccountMapper {
             currencyType: object.currency.rawValue,
             createdAt: object.createdAt,
             name: object.name,
-            feed: feed
+            feed: feed,
+            balance: BalanceMapper.toPersistence(from: object.balance)
         )
     }
 }

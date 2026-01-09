@@ -117,9 +117,42 @@ final class AccountMapperTests: XCTestCase {
             ),
         ])
         
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
         let expectedFeed = try feedResponseDto.feedItems.map { item in
             return try FeedItemMapper.toDomain(from: item)
         }
+        
+        let expectedBalance = try BalanceMapper.toDomain(from: balanceDto)
         
         let expected = Account(
             accountUid: UUID(uuidString: accountDto.accountUid)!,
@@ -129,12 +162,14 @@ final class AccountMapperTests: XCTestCase {
             createdAt: dateFormatter.date(from: accountDto.createdAt)!,
             name: accountDto.name,
             feed: expectedFeed,
+            balance: expectedBalance,
         )
         
         // When
         let actual: Account = try AccountMapper.toDomain(
             accountDto: accountDto,
             feedResponseDto: feedResponseDto,
+            balanceDto: balanceDto,
         )
         
         // Then and Verify
@@ -154,6 +189,37 @@ final class AccountMapperTests: XCTestCase {
         
         let feedResponseDto = FeedResponseDto(feedItems: [])
         
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
         let expected = MappingErrors.invalidUUIDFormat
         
         // When, Then and Verify
@@ -161,6 +227,7 @@ final class AccountMapperTests: XCTestCase {
             try AccountMapper.toDomain(
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
+                balanceDto: balanceDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -180,6 +247,37 @@ final class AccountMapperTests: XCTestCase {
         
         let feedResponseDto = FeedResponseDto(feedItems: [])
         
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
         let expected = MappingErrors.invalidEnumType
         
         // When, Then and Verify
@@ -187,6 +285,7 @@ final class AccountMapperTests: XCTestCase {
             try AccountMapper.toDomain(
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
+                balanceDto: balanceDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -207,6 +306,37 @@ final class AccountMapperTests: XCTestCase {
         
         let feedResponseDto = FeedResponseDto(feedItems: [])
         
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
         let expected = MappingErrors.invalidUUIDFormat
         
         // When, Then and Verify
@@ -214,6 +344,7 @@ final class AccountMapperTests: XCTestCase {
             try AccountMapper.toDomain(
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
+                balanceDto: balanceDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -233,6 +364,37 @@ final class AccountMapperTests: XCTestCase {
         
         let feedResponseDto = FeedResponseDto(feedItems: [])
         
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
         let expected = MappingErrors.invalidEnumType
         
         // When, Then and Verify
@@ -240,6 +402,7 @@ final class AccountMapperTests: XCTestCase {
             try AccountMapper.toDomain(
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
+                balanceDto: balanceDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -260,6 +423,37 @@ final class AccountMapperTests: XCTestCase {
         
         let feedResponseDto = FeedResponseDto(feedItems: [])
         
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
         let expected = MappingErrors.invalidDateFormat
         
         // When, Then and Verify
@@ -267,6 +461,7 @@ final class AccountMapperTests: XCTestCase {
             try AccountMapper.toDomain(
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
+                balanceDto: balanceDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -285,7 +480,21 @@ final class AccountMapperTests: XCTestCase {
             currencyType: CurrencyType.GBP.rawValue,
             createdAt: date,
             name: "Personal",
-            feed: List<RealmFeedItem>()
+            feed: List<RealmFeedItem>(),
+            balance: RealmBalance(
+                clearedBalance: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                effectiveBalance: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                pendingTransactions: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                )
+            )
         )
         
         let expected = Account(
@@ -296,6 +505,7 @@ final class AccountMapperTests: XCTestCase {
             createdAt: pso.createdAt,
             name: pso.name,
             feed: [],
+            balance: try BalanceMapper.toDomain(from: pso.balance!)
         )
         
         // When
@@ -319,7 +529,21 @@ final class AccountMapperTests: XCTestCase {
             currencyType: CurrencyType.GBP.rawValue,
             createdAt: date,
             name: "Personal",
-            feed: List<RealmFeedItem>()
+            feed: List<RealmFeedItem>(),
+            balance: RealmBalance(
+                clearedBalance: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                effectiveBalance: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                pendingTransactions: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                )
+            )
         )
         
         let expected = MappingErrors.invalidEnumType
@@ -339,7 +563,21 @@ final class AccountMapperTests: XCTestCase {
             currencyType: -1,
             createdAt: date,
             name: "Personal",
-            feed: List<RealmFeedItem>()
+            feed: List<RealmFeedItem>(),
+            balance: RealmBalance(
+                clearedBalance: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                effectiveBalance: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                pendingTransactions: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                )
+            )
         )
         
         let expected = MappingErrors.invalidEnumType
