@@ -17,12 +17,15 @@ final class HomeRepositoryTests: XCTestCase {
     
     private var sut: HomeRepositoryProtocol!
     private var dateFormatter: DateFormatter!
+    private var isoDateFormatter: ISO8601DateFormatter!
     private var mockApiService: MockStarlingBankApiServiceProtocol!
     private var mockPersistenceStore: MockPersistenceStoreProtocol!
     
     override func setUp() {
         dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd"
+        isoDateFormatter = ISO8601DateFormatter()
+        isoDateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         
         mockApiService = MockStarlingBankApiServiceProtocol()
         mockPersistenceStore = MockPersistenceStoreProtocol()
@@ -41,8 +44,6 @@ final class HomeRepositoryTests: XCTestCase {
     
 // MARK: Tests
     
-    // TODO: Test Persistence Store happy path.
-    
     func test_fetchAccountHolder_whenPersistenceProvidesObject_thenObjectMappedCorrectlyAndReturned() async {
         // Setup
         let expected = AccountHolder(
@@ -53,7 +54,30 @@ final class HomeRepositoryTests: XCTestCase {
             dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
             email: "joe.bloggs@example.com",
             phone: "07900000001",
-            accountType: AccountHolderType.individual,
+            accountType: AccountHolderType.INDIVIDUAL,
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Primary",
+                feed: [],
+                balance: Balance(
+                    clearedBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    )
+                ),
+            ),
         )
         
         let pso = RealmAccountHolder(
@@ -65,6 +89,16 @@ final class HomeRepositoryTests: XCTestCase {
             email: expected.email,
             phone: expected.phone,
             accountType: expected.accountType.rawValue,
+            account: RealmAccount(
+                uuid: expected.account.accountUid,
+                accountType: expected.accountType.rawValue,
+                defaultCategory: expected.account.defaultCategory,
+                currencyType: expected.account.currency.rawValue,
+                createdAt: expected.account.createdAt,
+                name: expected.account.name,
+                feed: List<RealmFeedItem>(),
+                balance: BalanceMapper.toPersistence(from: expected.account.balance)
+            )
         )
         
         stub(mockPersistenceStore) { stub in
@@ -84,31 +118,87 @@ final class HomeRepositoryTests: XCTestCase {
         }
     }
     
-    func test_fetchAccountHolder_whenPersistenceStoreReturnsEmpty_thenApiQueriedAndMappedObjectReturned() async {
+    func test_fetchAccountHolder_whenPersistenceStoreReturnsEmpty_thenApiQueriedAndMappedObjectReturned() async throws {
         // Setup
-        let expected = AccountHolder(
-            uuid: UUID(),
+        let individualDto = IndividualDto(
             title: "Mr",
             firstName: "Joe",
             lastName: "Bloggs",
-            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            dateOfBirth: "1980-01-01",
             email: "joe.bloggs@example.com",
             phone: "07900000001",
-            accountType: AccountHolderType.individual,
         )
         
-        let individualDto = IndividualDto(
-            title: expected.title,
-            firstName: expected.firstName,
-            lastName: expected.lastName,
-            dateOfBirth: "1980-01-01",
-            email: expected.email,
-            phone: expected.phone,
+        let accountsResponseDto = AccountsResponseDto(
+            accounts: [
+                AccountDto(
+                    accountUid: UUID().uuidString,
+                    accountType: AccountType.PRIMARY.toString(),
+                    defaultCategory: UUID().uuidString,
+                    currency: CurrencyType.GBP.toString(),
+                    createdAt: "2025-08-17T21:00:11.853Z",
+                    name: "Primary",
+                ),
+            ]
         )
         
         let accountHolderDto = AccountHolderDto(
-            accountHolderUid: expected.uuid.uuidString,
-            accountHolderType: expected.accountType.toString().uppercased()
+            accountHolderUid: UUID().uuidString,
+            accountHolderType: AccountHolderType.INDIVIDUAL.toString()
+        )
+        
+        let feedResponseDto = FeedResponseDto(feedItems: [])
+        
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
+        let expected = AccountHolder(
+            uuid: UUID(uuidString: accountHolderDto.accountHolderUid)!,
+            title: individualDto.title,
+            firstName: individualDto.firstName,
+            lastName: individualDto.lastName,
+            dateOfBirth: dateFormatter.date(from: individualDto.dateOfBirth)!,
+            email: individualDto.email,
+            phone: individualDto.phone,
+            accountType: AccountHolderType.from(string: accountHolderDto.accountHolderType)!,
+            account: Account(
+                accountUid: UUID(uuidString: accountsResponseDto.accounts.first!.accountUid)!,
+                accountType: AccountType.from(string: accountsResponseDto.accounts.first!.accountType)!,
+                defaultCategory: UUID(uuidString: accountsResponseDto.accounts.first!.defaultCategory)!,
+                currency: CurrencyType.from(string: accountsResponseDto.accounts.first!.currency)!,
+                createdAt: isoDateFormatter.date(from: accountsResponseDto.accounts.first!.createdAt)!,
+                name: accountsResponseDto.accounts.first!.name,
+                feed: [],
+                balance: try BalanceMapper.toDomain(from: balanceDto),
+            ),
         )
         
         stub(mockPersistenceStore!) { stub in
@@ -123,6 +213,25 @@ final class HomeRepositoryTests: XCTestCase {
             
             when(stub.fetchIndividual(completion: any())).then { completion in
                 completion(.success(individualDto))
+            }
+            
+            when(stub.fetchAccounts(completion: any())).then { completion in
+                completion(.success(accountsResponseDto))
+            }
+            
+            when(
+                stub.fetchFeed(
+                    accountUid: any(),
+                    categoryUid: any(),
+                    changesSince: any(),
+                    completion: any()
+                )
+            ).then { _, _, _, completion in
+                completion(.success(feedResponseDto))
+            }
+            
+            when(stub.fetchBalance(accountUid: any(), completion: any())).then { _, completion in
+                completion(.success(balanceDto)) 
             }
         }
         
