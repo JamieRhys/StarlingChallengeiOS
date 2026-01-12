@@ -47,19 +47,21 @@ let project = Project(
 //            ],
 //            dependencies: [.target(name: "StarlingChallengeiOS")]
 //        ),
-//        .target(
-//            name: "StarlingChallengeiOSUITests",
-//            destinations: .iOS,
-//            product: .uiTests,
-//            bundleId: "uk.co.jaffakree.StarlingChallengeiOSUITests",
-//            infoPlist: .default,
-//            sources: [
-//                "StarlingChallengeiOS/UITests/**"
-//            ],
-//            dependencies: [
-//                .target(name: "StarlingChallengeiOS")
-//            ]
-//        )
+        .target(
+            name: "StarlingChallengeiOSUITests",
+            destinations: .iOS,
+            product: .uiTests,
+            bundleId: "uk.co.jaffakree.StarlingChallengeiOSUITests",
+            infoPlist: .default,
+            sources: [
+                "StarlingChallengeiOS/UITests/**"
+            ],
+            dependencies: [
+                .target(name: "StarlingChallengeiOS"),
+                .external(name: "SnapKit"),
+                ProjectDescription.TargetDependency.xctest
+            ]
+        )
     ]
 )
 
