@@ -102,4 +102,36 @@ public struct FeedItem: Equatable {
         self.hasReceipt = hasReceipt
         self.batchPaymentDetails = batchPaymentDetails
     }
+    
+    public static func ==(lhs: FeedItem, rhs: FeedItem) -> Bool {
+        return lhs.feedItemUid == rhs.feedItemUid &&
+        lhs.categoryUid == rhs.categoryUid &&
+        lhs.amount == rhs.amount &&
+        lhs.sourceAmount == rhs.sourceAmount &&
+        lhs.direction == rhs.direction &&
+        lhs.updatedAt == rhs.updatedAt &&
+        lhs.transactionTime == rhs.transactionTime &&
+        lhs.settlementTime == rhs.settlementTime &&
+        lhs.retryAllocationUntilTime == rhs.retryAllocationUntilTime &&
+        lhs.source == rhs.source &&
+        lhs.sourceSubType == rhs.sourceSubType &&
+        lhs.status == rhs.status &&
+        lhs.transactingApplicationUserUid == rhs.transactingApplicationUserUid &&
+        lhs.counterPartyName == rhs.counterPartyName &&
+        lhs.counterPartyType == rhs.counterPartyType &&
+        lhs.counterPartySubEntityUid == rhs.counterPartySubEntityUid &&
+        lhs.counterPartySubEntityName == rhs.counterPartySubEntityName &&
+        lhs.counterPartySubEntityIdentifier == rhs.counterPartySubEntityIdentifier &&
+        lhs.counterPartySubEntitySubIdentifier == rhs.counterPartySubEntitySubIdentifier &&
+        lhs.exchangeRate == rhs.exchangeRate &&
+        lhs.totalFees == rhs.totalFees &&
+        lhs.totalFeeAmount == rhs.totalFeeAmount &&
+        lhs.reference == rhs.reference &&
+        lhs.country == rhs.country &&
+        lhs.spendingCategory == rhs.spendingCategory &&
+        lhs.userNote == rhs.userNote &&
+        lhs.roundUp == rhs.roundUp &&
+        lhs.hasAttachment == rhs.hasAttachment &&
+        lhs.hasReceipt == rhs.hasReceipt
+    }
 }
