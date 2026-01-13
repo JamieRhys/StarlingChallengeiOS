@@ -67,11 +67,29 @@ final class HomeRepository: HomeRepositoryProtocol {
                 
                 let changesSince = isoDateFormatter.string(from: Calendar.current.date(byAdding: .dayOfYear, value: -7, to: Date()) ?? Date())
                 
-                let feedResponseDto = await withCheckedContinuation { continuation in
+                let feedResponseDto2 = await withCheckedContinuation { continuation in
                     apiService.fetchFeed(
                         accountUid: accountDto.accountUid,
                         categoryUid: accountDto.defaultCategory,
                         changesSince: changesSince,
+                    ) { result in
+                        switch result {
+                            case .success(let dto):
+                                continuation.resume(returning: dto)
+                            case .failure(_):
+                                continuation.resume(returning: FeedResponseDto(feedItems: []))
+                        }
+                    }
+                }
+                
+                let currentDate = Calendar.current.date(byAdding: .dayOfYear, value: 0, to: Date()) ?? Date()
+                let oneWeekAgo = Calendar.current.date(byAdding: .dayOfYear, value: -7, to: currentDate) ?? Date()
+                
+                let feedResponseDto = await withCheckedContinuation { continuation in
+                    apiService.fetchSettledTransactionsBetween(
+                        accountUid: accountDto.accountUid,
+                        minDate: isoDateFormatter.string(from: oneWeekAgo),
+                        maxDate: isoDateFormatter.string(from: currentDate)
                     ) { result in
                         switch result {
                             case .success(let dto):
