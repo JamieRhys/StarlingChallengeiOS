@@ -15,7 +15,7 @@ public struct FeedItemDto: Codable {
     public let direction: String
     public let updatedAt: String
     public let transactionTime: String
-    public let settlementTime: String
+    public let settlementTime: String?
     public let retryAllocationUntilTime: String?
     public let source: String
     public let sourceSubType: String?

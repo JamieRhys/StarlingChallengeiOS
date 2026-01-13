@@ -15,7 +15,7 @@ public struct FeedItem: Equatable {
     public let direction: DirectionType
     public let updatedAt: Date
     public let transactionTime: Date
-    public let settlementTime: Date
+    public let settlementTime: Date?
     public let retryAllocationUntilTime: Date?
     public let source: SourceType
     public let sourceSubType: SourceSubType?
@@ -47,7 +47,7 @@ public struct FeedItem: Equatable {
         direction: DirectionType,
         updatedAt: Date,
         transactionTime: Date,
-        settlementTime: Date,
+        settlementTime: Date?,
         retryAllocationUntilTime: Date?,
         source: SourceType,
         sourceSubType: SourceSubType?,

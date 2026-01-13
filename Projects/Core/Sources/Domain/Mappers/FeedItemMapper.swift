@@ -131,10 +131,13 @@ public struct FeedItemMapper {
         }
         
         // Attempt to convert settlementTime string into a valid ISO8601 Date.
-        guard let settlementTime = dateFormatter.date(from: dto.settlementTime) else {
-            Logger.statistics.error("Failed to format 'settlementTime' into Date. Provided: \(dto.settlementTime)")
-            throw MappingErrors.invalidDateFormat
-        }
+        let settlementTime: Date? = {
+            if let settlementTimeDto = dto.settlementTime {
+                return dateFormatter.date(from: settlementTimeDto)
+            } else {
+                return nil
+            }
+        }()
         
         // Attempt to convert retryAllocationUntilTime string into a valid ISO8601 Date.
         let retryAllocationUntilTime: Date? = dto.retryAllocationUntilTime.flatMap { dateString in

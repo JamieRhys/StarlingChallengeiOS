@@ -89,7 +89,7 @@ final class FeedItemMapperTests: XCTestCase {
             direction: DirectionType.from(string: dto.direction)!,
             updatedAt: dateFormatter.date(from: dto.updatedAt)!,
             transactionTime: dateFormatter.date(from: dto.transactionTime)!,
-            settlementTime: dateFormatter.date(from: dto.settlementTime)!,
+            settlementTime: dateFormatter.date(from: dto.settlementTime!)!,
             retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
             source: SourceType.from(string: dto.source)!,
             sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
@@ -215,7 +215,7 @@ final class FeedItemMapperTests: XCTestCase {
             direction: DirectionType.from(string: dto.direction)!,
             updatedAt: dateFormatter.date(from: dto.updatedAt)!,
             transactionTime: dateFormatter.date(from: dto.transactionTime)!,
-            settlementTime: dateFormatter.date(from: dto.settlementTime)!,
+            settlementTime: dateFormatter.date(from: dto.settlementTime!)!,
             retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
             source: SourceType.from(string: dto.source)!,
             sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
@@ -338,7 +338,7 @@ final class FeedItemMapperTests: XCTestCase {
             direction: DirectionType.from(string: dto.direction)!,
             updatedAt: dateFormatter.date(from: dto.updatedAt)!,
             transactionTime: dateFormatter.date(from: dto.transactionTime)!,
-            settlementTime: dateFormatter.date(from: dto.settlementTime)!,
+            settlementTime: dateFormatter.date(from: dto.settlementTime!)!,
             retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
             source: SourceType.from(string: dto.source)!,
             sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
@@ -1157,64 +1157,6 @@ final class FeedItemMapperTests: XCTestCase {
         }
     }
     
-    func test_DTOtoDomain_whenSettlementTimeMalformed_whenMapping_thenInvalidDateFormatMappingErrorThrown() {
-        // Setup
-        let dto = FeedItemDto(
-            feedItemUid: UUID().uuidString,
-            categoryUid: UUID().uuidString,
-            amount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            sourceAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400,
-            ),
-            direction: DirectionType.OUT.toString(),
-            updatedAt: dateFormatter.string(from: date),
-            transactionTime: dateFormatter.string(from: date),
-            settlementTime: "1980-12-12",
-            retryAllocationUntilTime: dateFormatter.string(from: date),
-            source: SourceType.MASTER_CARD.toString(),
-            sourceSubType: SourceSubType.CHIP_AND_PIN.toString(),
-            status: StatusType.SETTLED.toString(),
-            transactingApplicationUserUid: UUID().uuidString,
-            counterPartyType: CounterPartyType.CUSTOMER.toString(),
-            counterPartyName: "Sainsbury's Croydon",
-            counterPartySubEntityUid: UUID().uuidString,
-            counterPartySubEntityName: "Not provided",
-            counterPartySubEntityIdentifier: "identifier",
-            counterPartySubEntitySubIdentifier: "sub_identifier",
-            exchangeRate: 234123,
-            totalFees: 223141,
-            totalFeeAmount: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400
-            ),
-            reference: "some-reference",
-            country: CountryType.GB.toString(),
-            spendingCategory: SpendingCategoryType.SHOPPING.toString(),
-            userNote: "submit receipt",
-            roundUp: AssociatedFeedRoundUpDto(
-                goalCategoryUid: UUID().uuidString,
-                amount: CurrencyAndAmountDto(
-                    currency: CurrencyType.GBP.toString(),
-                    minorUnits: 400,
-                )
-            ),
-            hasAttachment: false,
-            hasReceipt: false,
-            batchPaymentDetails: nil
-        )
-        
-        let expected = MappingErrors.invalidDateFormat
-        
-        // When, Then and Verify
-        XCTAssertThrowsError(try FeedItemMapper.toDomain(from: dto)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
-    }
-    
     func test_DTOtoDomain_whenRoundUpMalformed_whenMapping_thenInvalidEmbeddedObjectMappingErrorThrown() {
         // Setup
         let dto = FeedItemDto(
@@ -1390,7 +1332,7 @@ final class FeedItemMapperTests: XCTestCase {
                 direction: DirectionType.from(string: dto.direction)!,
                 updatedAt: dateFormatter.date(from: dto.updatedAt)!,
                 transactionTime: dateFormatter.date(from: dto.transactionTime)!,
-                settlementTime: dateFormatter.date(from: dto.settlementTime)!,
+                settlementTime: dateFormatter.date(from: dto.settlementTime!)!,
                 retryAllocationUntilTime: dateFormatter.date(from: dto.retryAllocationUntilTime!)!,
                 source: SourceType.from(string: dto.source)!,
                 sourceSubType: SourceSubType.from(string: dto.sourceSubType!)!,
