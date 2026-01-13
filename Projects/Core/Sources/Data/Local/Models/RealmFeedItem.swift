@@ -16,7 +16,7 @@ public class RealmFeedItem: Object {
     @Persisted public var direction: Int
     @Persisted public var updatedAt: Date
     @Persisted public var transactionTime: Date
-    @Persisted public var settlementTime: Date
+    @Persisted public var settlementTime: Date?
     @Persisted public var retryAllocationUntilTime: Date?
     @Persisted public var source: Int
     @Persisted public var sourceSubType: Int?
@@ -47,7 +47,7 @@ public class RealmFeedItem: Object {
         direction: Int,
         updatedAt: Date,
         transactionTime: Date,
-        settlementTime: Date,
+        settlementTime: Date?,
         retryAllocationUntilTime: Date?,
         source: Int,
         sourceSubType: Int?,
