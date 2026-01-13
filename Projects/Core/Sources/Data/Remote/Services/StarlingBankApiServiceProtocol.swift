@@ -59,6 +59,20 @@ public protocol StarlingBankApiServiceProtocol {
         completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
     )
     
+    /// Fetches settled `FeedItem`'s within a given start and end date.
+    ///
+    /// - Parameters
+    ///     - accountUid: The account unique identifier as a `String` Type. This points to the chosen account to acquire the `FeedItemDto`'s.
+    ///     - minDate: The minimum transaction timestamp to acquire.
+    ///     - maxDate: The maximum transaction timestamp to acquire.
+    ///     - completion: The completion handler called with either the decoded `FeedResponseDto` if successful or an error if the request fails.
+    func fetchSettledTransactionsBetween(
+        accountUid: String,
+        minDate: String,
+        maxDate: String,
+        completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
+    )
+    
     /// Fetches the `BalanceDto` for the provided account UUID.
     ///
     /// - Parameters:

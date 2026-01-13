@@ -62,19 +62,44 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
     ) {
         // 1. Build the path only
-            let path = "feed/account/\(accountUid)/category/\(categoryUid)"
-            
-            // 2. Pass the query items separately (or as a dictionary)
-            let queryItems = [URLQueryItem(name: "changesSince", value: changesSince)]
-            
-            performRequest(
-                path: path,
-                queryItems: queryItems,
-                additionalHeaders: [:],
-                method: .get,
-                type: FeedResponseDto.self,
-                completion: completion
-            )
+        let path = "feed/account/\(accountUid)/category/\(categoryUid)"
+        
+        // 2. Pass the query items separately (or as a dictionary)
+        let queryItems = [URLQueryItem(name: "changesSince", value: changesSince)]
+        
+        performRequest(
+            path: path,
+            queryItems: queryItems,
+            additionalHeaders: [:],
+            method: .get,
+            type: FeedResponseDto.self,
+            completion: completion
+        )
+    }
+    
+    public func fetchSettledTransactionsBetween(
+        accountUid: String,
+        minDate: String,
+        maxDate: String,
+        completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
+    ) {
+        // 1. Build the path only
+        let path = "feed/account/\(accountUid)/settled-transactions-between"
+        
+        // 2. Pass the query items separately (or as a dictionary)
+        let queryItems = [
+            URLQueryItem(name: "minTransactionTimestamp", value: minDate),
+            URLQueryItem(name: "maxTransactionTimestamp", value: maxDate)
+        ]
+        
+        performRequest(
+            path: path,
+            queryItems: queryItems,
+            additionalHeaders: [:],
+            method: .get,
+            type: FeedResponseDto.self,
+            completion: completion
+        )
     }
     
     public func fetchBalance(accountUid: String, completion: @escaping (Result<BalanceDto, ApiErrors>) -> Void) {
