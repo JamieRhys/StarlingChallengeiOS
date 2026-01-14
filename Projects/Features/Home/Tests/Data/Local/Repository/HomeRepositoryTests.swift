@@ -230,6 +230,17 @@ final class HomeRepositoryTests: XCTestCase {
                 completion(.success(feedResponseDto))
             }
             
+            when(
+                stub.fetchSettledTransactionsBetween(
+                    accountUid: any(),
+                    minDate: any(),
+                    maxDate: any(),
+                    completion: any()
+                ).then { _, _, _, completion in
+                    completion(.success(feedResponseDto))
+                }
+            )
+            
             when(stub.fetchBalance(accountUid: any(), completion: any())).then { _, completion in
                 completion(.success(balanceDto)) 
             }
