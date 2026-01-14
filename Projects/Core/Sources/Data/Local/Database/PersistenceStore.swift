@@ -91,6 +91,24 @@ public final class PersistenceStore: PersistenceStoreProtocol {
         }
     }
     
+    public func deleteAll<T: Object>(_ type: T.Type) throws {
+        do {
+            // Attempt to get the Realm instance
+            let realm = try getRealm()
+            
+            // Attempt to fetch all objects relating to the provided type.
+            let results = realm.objects(type)
+            
+            // Delete any that existed in the realm.
+            try realm.write {
+                realm.delete(results)
+            }
+        } catch {
+            Logger.statistics.error("Failed to fetch object: \(error)")
+            throw mapError(error)
+        }
+    }
+    
     // MARK: - Error Mapping
     private func mapError(_ error: Error) -> PersistenceError {
         // Check for threading errors
