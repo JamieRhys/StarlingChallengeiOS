@@ -74,4 +74,52 @@ final class PersistenceStoreTests: XCTestCase {
         // Then and Verify
         XCTAssertEqual(actual?.uuid, expected.uuid)
     }
+    
+    func test_deleteAll_successfullyDeletesAllObjects() throws {
+        // Setup
+        try sut.save(RealmAccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1993-06-02")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.PRIMARY.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.GBP.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Personal",
+                feed: List<RealmFeedItem>(),
+                balance: RealmBalance(
+                    clearedBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    )
+                )
+            )
+        ))
+        
+        let expected = 0
+        
+        // When
+        try sut.deleteAll(RealmAccountHolder.self)
+        
+        // Then
+        let actual = try sut.fetch(RealmAccountHolder.self).count
+        
+        // Verify
+        XCTAssertEqual(actual, expected)
+    }
 }

@@ -32,11 +32,19 @@ public protocol PersistenceStoreProtocol {
     
     /// Fetches objects of a specific type from the store.
     ///
-    /// - Parameter type: The `Object` type to be fetched from the store.
-    /// - Parameter filter: An optional `NSPredicate` filter to refine the results at the database level.
+    /// - Parameters
+    ///     - type: The `Object` type to be fetched from the store.
+    ///     - filter: An optional `NSPredicate` filter to refine the results at the database level.
     /// - Returns: An array containing the results. Note, the objects within the array are "live" and will stay in sync
     /// with the database.
     /// - Throws: `PersistenceError.fetchError` if the query is malformed
     ///           `PersistenceError.migrationNeeded` if the schema has changed.
     func fetch<T: Object>(_ type: T.Type, filter: NSPredicate?) throws -> [T]
+    
+    /// Deletes all objects of a specific type from the store.
+    ///
+    /// - Parameters:
+    ///     - type: The `Object` type to be deleted from the store.
+    /// - Throws: `PersistenceError.fetchError` if unable to fetch the object type.
+    func deleteAll<T: Object>(_ type: T.Type) throws
 }
