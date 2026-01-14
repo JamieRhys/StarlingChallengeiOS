@@ -65,23 +65,6 @@ final class HomeRepository: HomeRepositoryProtocol {
                     }
                 }
                 
-                let changesSince = isoDateFormatter.string(from: Calendar.current.date(byAdding: .dayOfYear, value: -7, to: Date()) ?? Date())
-                
-                let feedResponseDto2 = await withCheckedContinuation { continuation in
-                    apiService.fetchFeed(
-                        accountUid: accountDto.accountUid,
-                        categoryUid: accountDto.defaultCategory,
-                        changesSince: changesSince,
-                    ) { result in
-                        switch result {
-                            case .success(let dto):
-                                continuation.resume(returning: dto)
-                            case .failure(_):
-                                continuation.resume(returning: FeedResponseDto(feedItems: []))
-                        }
-                    }
-                }
-                
                 let currentDate = Calendar.current.date(byAdding: .dayOfYear, value: 0, to: Date()) ?? Date()
                 let oneWeekAgo = Calendar.current.date(byAdding: .dayOfYear, value: -7, to: currentDate) ?? Date()
                 
@@ -136,6 +119,51 @@ final class HomeRepository: HomeRepositoryProtocol {
                 case PersistenceError.migrationRequired, PersistenceError.writeError, PersistenceError.fetchError:
                     completion(.failure(RepositoryErrors.parsingError))
             }
+        } catch let error as ApiErrors {
+            Logger.statistics.error("Error found: \(error)")
+            switch error {
+                case ApiErrors.unauthorised, ApiErrors.forbidden:
+                    completion(.failure(RepositoryErrors.invalidAccessTokenError))
+                case ApiErrors.notFound, ApiErrors.tooManyRequests:
+                    completion(.failure(RepositoryErrors.missingAccountInformationError))
+                case ApiErrors.internalServerError:
+                    completion(.failure(RepositoryErrors.internalError))
+                case ApiErrors.unknownStatusCode(_):
+                    completion(.failure(RepositoryErrors.internalError))
+                case ApiErrors.networkError(_):
+                    completion(.failure(RepositoryErrors.internalError))
+                case ApiErrors.invalidUrl:
+                    completion(.failure(RepositoryErrors.internalError))
+            }
+        } catch let error as MappingErrors {
+            Logger.statistics.error("Error found: \(error)")
+            completion(.failure(RepositoryErrors.parsingError))
+        } catch {
+            Logger.statistics.error("Unhandled error found: \(error)")
+            completion(.failure(RepositoryErrors.internalError))
+        }
+    }
+    
+    func fetchSettledTransactionsBetween(minDate: Date, maxDate: Date, completion: @escaping (Result<[FeedItem], RepositoryErrors>) -> Void) async {
+        do {
+            let accountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil).first
+            
+            let feedResponseDto = await withCheckedContinuation { continuation in
+                apiService.fetchSettledTransactionsBetween(
+                    accountUid: accountHolder?.account?.uuid.uuidString ?? "",
+                    minDate: minDate.ISO8601Format(),
+                    maxDate: maxDate.ISO8601Format(),
+                ) { result in
+                    switch result {
+                        case .success(let dto):
+                            continuation.resume(returning: dto)
+                        case .failure(_):
+                            continuation.resume(returning: FeedResponseDto(feedItems: []))
+                    }
+                }
+            }
+            
+            completion(.success(try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)))
         } catch let error as ApiErrors {
             Logger.statistics.error("Error found: \(error)")
             switch error {
