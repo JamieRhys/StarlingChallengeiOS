@@ -126,13 +126,8 @@ final class HomeRepository: HomeRepositoryProtocol {
                     completion(.failure(RepositoryErrors.invalidAccessTokenError))
                 case ApiErrors.notFound, ApiErrors.tooManyRequests:
                     completion(.failure(RepositoryErrors.missingAccountInformationError))
-                case ApiErrors.internalServerError:
-                    completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.unknownStatusCode(_):
-                    completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.networkError(_):
-                    completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.invalidUrl:
+                case ApiErrors.internalServerError, ApiErrors.unknownStatusCode(_),
+                    ApiErrors.networkError(_), ApiErrors.invalidUrl:
                     completion(.failure(RepositoryErrors.internalError))
             }
         } catch let error as MappingErrors {
@@ -163,7 +158,26 @@ final class HomeRepository: HomeRepositoryProtocol {
                 }
             }
             
-            completion(.success(try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)))
+            let feedItems = try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)
+            
+            // Delete all transactions in database currently and replace with the newly fetched transactions (if present).
+            Task {
+                try persistenceStore.deleteAll(RealmFeedItem.self)
+                
+                let _ = try feedItems.map { item in
+                    try persistenceStore.save(FeedItemMapper.toPersistenceStore(from: item))
+                }
+            }
+            
+            completion(.success(feedItems))
+        } catch let error as PersistenceError {
+            Logger.statistics.error("Error found: \(error)")
+            switch error {
+                case PersistenceError.threadMismatch, PersistenceError.unknownError(_):
+                    completion(.failure(RepositoryErrors.internalError))
+                case PersistenceError.migrationRequired, PersistenceError.writeError, PersistenceError.fetchError:
+                    completion(.failure(RepositoryErrors.parsingError))
+            }
         } catch let error as ApiErrors {
             Logger.statistics.error("Error found: \(error)")
             switch error {
@@ -171,13 +185,8 @@ final class HomeRepository: HomeRepositoryProtocol {
                     completion(.failure(RepositoryErrors.invalidAccessTokenError))
                 case ApiErrors.notFound, ApiErrors.tooManyRequests:
                     completion(.failure(RepositoryErrors.missingAccountInformationError))
-                case ApiErrors.internalServerError:
-                    completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.unknownStatusCode(_):
-                    completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.networkError(_):
-                    completion(.failure(RepositoryErrors.internalError))
-                case ApiErrors.invalidUrl:
+                case ApiErrors.internalServerError, ApiErrors.unknownStatusCode(_),
+                    ApiErrors.networkError(_), ApiErrors.invalidUrl:
                     completion(.failure(RepositoryErrors.internalError))
             }
         } catch let error as MappingErrors {

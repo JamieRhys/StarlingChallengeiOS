@@ -42,7 +42,7 @@ final class HomeRepositoryTests: XCTestCase {
         mockPersistenceStore = nil
     }
     
-// MARK: Tests
+// MARK: - Fetch Account Holder Tests
     
     func test_fetchAccountHolder_whenPersistenceProvidesObject_thenObjectMappedCorrectlyAndReturned() async {
         // Setup
@@ -397,5 +397,354 @@ final class HomeRepositoryTests: XCTestCase {
         }
     }
     
+// MARK: - Fetch Settled Transactions Between Tests
     
+    // TODO: given valid params, when fetching settled transactions between, then correct transactions returned and saved.
+    func test_givenValidParams_whenFetchingSettledTransactionsBetween_thenCorrectTransactionsReturnedAndSaved() async throws {
+        // Setup
+        let psoAccountHolder = RealmAccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.PRIMARY.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.GBP.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Personal",
+                feed: List<RealmFeedItem>(),
+                balance: RealmBalance(
+                    clearedBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    )
+                )
+            )
+        )
+        
+        let feedResponseDto = FeedResponseDto(
+            feedItems: [
+                FeedItemDto(
+                    feedItemUid: UUID().uuidString,
+                    categoryUid: UUID().uuidString,
+                    amount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    sourceAmount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    direction: DirectionType.OUT.toString(),
+                    updatedAt: "2025-08-17T21:00:11.853Z",
+                    transactionTime: "2025-08-17T21:00:11.853Z",
+                    settlementTime: "2025-08-17T21:00:11.853Z",
+                    retryAllocationUntilTime: nil,
+                    source: SourceType.MASTER_CARD.toString(),
+                    sourceSubType: nil,
+                    status: StatusType.SETTLED.toString(),
+                    transactingApplicationUserUid: nil,
+                    counterPartyType: CounterPartyType.MERCHANT.toString(),
+                    counterPartyName: "Sainsbury's Croydon",
+                    counterPartySubEntityUid: nil,
+                    counterPartySubEntityName: nil,
+                    counterPartySubEntityIdentifier: nil,
+                    counterPartySubEntitySubIdentifier: nil,
+                    exchangeRate: nil,
+                    totalFees: nil,
+                    totalFeeAmount: nil,
+                    reference: "Test",
+                    country: CountryType.GB.toString(),
+                    spendingCategory: SpendingCategoryType.OTHER.toString(),
+                    userNote: nil,
+                    roundUp: nil,
+                    hasAttachment: false,
+                    hasReceipt: false,
+                    batchPaymentDetails: nil
+                ),
+                FeedItemDto(
+                    feedItemUid: UUID().uuidString,
+                    categoryUid: UUID().uuidString,
+                    amount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    sourceAmount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    direction: DirectionType.OUT.toString(),
+                    updatedAt: "2025-08-17T21:00:11.853Z",
+                    transactionTime: "2025-08-17T21:00:11.853Z",
+                    settlementTime: "2025-08-17T21:00:11.853Z",
+                    retryAllocationUntilTime: nil,
+                    source: SourceType.MASTER_CARD.toString(),
+                    sourceSubType: nil,
+                    status: StatusType.SETTLED.toString(),
+                    transactingApplicationUserUid: nil,
+                    counterPartyType: CounterPartyType.MERCHANT.toString(),
+                    counterPartyName: "Sainsbury's Newport",
+                    counterPartySubEntityUid: nil,
+                    counterPartySubEntityName: nil,
+                    counterPartySubEntityIdentifier: nil,
+                    counterPartySubEntitySubIdentifier: nil,
+                    exchangeRate: nil,
+                    totalFees: nil,
+                    totalFeeAmount: nil,
+                    reference: "Test",
+                    country: CountryType.GB.toString(),
+                    spendingCategory: SpendingCategoryType.OTHER.toString(),
+                    userNote: nil,
+                    roundUp: nil,
+                    hasAttachment: false,
+                    hasReceipt: false,
+                    batchPaymentDetails: nil
+                ),
+                FeedItemDto(
+                    feedItemUid: UUID().uuidString,
+                    categoryUid: UUID().uuidString,
+                    amount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    sourceAmount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    direction: DirectionType.OUT.toString(),
+                    updatedAt: "2025-08-17T21:00:11.853Z",
+                    transactionTime: "2025-08-17T21:00:11.853Z",
+                    settlementTime: "2025-08-17T21:00:11.853Z",
+                    retryAllocationUntilTime: nil,
+                    source: SourceType.MASTER_CARD.toString(),
+                    sourceSubType: nil,
+                    status: StatusType.SETTLED.toString(),
+                    transactingApplicationUserUid: nil,
+                    counterPartyType: CounterPartyType.MERCHANT.toString(),
+                    counterPartyName: "Asda Cardiff",
+                    counterPartySubEntityUid: nil,
+                    counterPartySubEntityName: nil,
+                    counterPartySubEntityIdentifier: nil,
+                    counterPartySubEntitySubIdentifier: nil,
+                    exchangeRate: nil,
+                    totalFees: nil,
+                    totalFeeAmount: nil,
+                    reference: "Test",
+                    country: CountryType.GB.toString(),
+                    spendingCategory: SpendingCategoryType.OTHER.toString(),
+                    userNote: nil,
+                    roundUp: nil,
+                    hasAttachment: false,
+                    hasReceipt: false,
+                    batchPaymentDetails: nil
+                )
+            ]
+        )
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([psoAccountHolder]))
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
+        }
+        
+        stub(mockApiService) { stub in
+            when(
+                stub.fetchSettledTransactionsBetween(
+                    accountUid: any(),
+                    minDate: any(),
+                    maxDate: any(),
+                    completion: any()
+                ).then { _, _, _, completion in
+                    completion(.success(feedResponseDto))
+                }
+            )
+        }
+        
+        let expected = try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)
+        
+        // Given, When, Then and Verify
+        await sut.fetchSettledTransactionsBetween(
+            minDate: Date(),
+            maxDate: Date(),
+        ) { result in
+            switch result {
+                case .success(let actual):
+                    XCTAssertEqual(actual, expected)
+                case .failure(let error):
+                    XCTFail("Expected to succeed but it failed: \(error)")
+            }
+        }
+    }
+    
+    func test_givenPersistenceErrorThreadMismatch_whenFetchingSettledTransactionsBetween_thenInternalErrorRepositoryErrorsReturned() async {
+        // Setup
+        let expected = RepositoryErrors.internalError
+        
+        stub(mockPersistenceStore!) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenThrow(PersistenceError.threadMismatch))
+        }
+        
+        // When, Then and Verify
+        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
+            switch result {
+                case .success(_):
+                    XCTFail("Expected failure. Got success.")
+                case .failure(let actual):
+                    XCTAssertEqual(actual, expected)
+            }
+        }
+    }
+    
+    func test_givenPersistenceErrorMigrationRequired_whenFetchingSettledTransactionsBetween_thenParsingErrorRepositoryErrorsReturned() async {
+        // Setup
+        let expected = RepositoryErrors.parsingError
+        
+        stub(mockPersistenceStore!) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenThrow(PersistenceError.migrationRequired))
+        }
+        
+        // When, Then and Verify
+        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
+            switch result {
+                case .success(_):
+                    XCTFail("Expected failure. Got success.")
+                case .failure(let actual):
+                    XCTAssertEqual(actual, expected)
+            }
+        }
+    }
+    
+    func test_givenApiErrorUnauthorised_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async {
+        // Setup
+        let expected: [FeedItem] = []
+        
+        stub(mockPersistenceStore!) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
+        }
+        
+        stub(mockApiService!) { stub in
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any(), completion: any())).then { _, _, _, completion in
+                completion(.failure(ApiErrors.unauthorised))
+            }
+        }
+        
+        // When, Then and Verify
+        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
+            switch result {
+                case .success(let actual):
+                    XCTAssertEqual(actual, expected)
+                case .failure(_):
+                    XCTFail("Expected failure. Got success.")
+            }
+        }
+    }
+    
+    func givenApiErrorNotFound_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async {
+        // Setup
+        let expected: [FeedItem] = []
+        
+        stub(mockPersistenceStore!) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
+        }
+        
+        stub(mockApiService!) { stub in
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any(), completion: any())).then { _, _, _, completion in
+                completion(.failure(ApiErrors.notFound))
+            }
+        }
+        
+        // When, Then and Verify
+        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
+            switch result {
+                case .success(let actual):
+                    XCTAssertEqual(actual, expected)
+                case .failure(_):
+                    XCTFail("Expected failure. Got success.")
+            }
+        }
+    }
+    
+    func givenMappingError_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async {
+        // Setup
+        let expected: [FeedItem] = []
+        
+        stub(mockPersistenceStore!) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
+        }
+        
+        stub(mockApiService!) { stub in
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any(), completion: any())).then { _, _, _, completion in
+                completion(.success(FeedResponseDto(feedItems: [
+                    FeedItemDto(
+                        feedItemUid: UUID().uuidString,
+                        categoryUid: UUID().uuidString,
+                        amount: CurrencyAndAmountDto(
+                            currency: "CurrencyType.GBP.toString()",
+                            minorUnits: 400
+                        ),
+                        sourceAmount: CurrencyAndAmountDto(
+                            currency: CurrencyType.GBP.toString(),
+                            minorUnits: 400
+                        ),
+                        direction: DirectionType.OUT.toString(),
+                        updatedAt: "2025-08-17T21:00:11.853Z",
+                        transactionTime: "2025-08-17T21:00:11.853Z",
+                        settlementTime: "2025-08-17T21:00:11.853Z",
+                        retryAllocationUntilTime: nil,
+                        source: SourceType.MASTER_CARD.toString(),
+                        sourceSubType: nil,
+                        status: StatusType.SETTLED.toString(),
+                        transactingApplicationUserUid: nil,
+                        counterPartyType: CounterPartyType.MERCHANT.toString(),
+                        counterPartyName: "Sainsbury's Croydon",
+                        counterPartySubEntityUid: nil,
+                        counterPartySubEntityName: nil,
+                        counterPartySubEntityIdentifier: nil,
+                        counterPartySubEntitySubIdentifier: nil,
+                        exchangeRate: nil,
+                        totalFees: nil,
+                        totalFeeAmount: nil,
+                        reference: "Test",
+                        country: CountryType.GB.toString(),
+                        spendingCategory: SpendingCategoryType.OTHER.toString(),
+                        userNote: nil,
+                        roundUp: nil,
+                        hasAttachment: false,
+                        hasReceipt: false,
+                        batchPaymentDetails: nil
+                    ),
+                ])))
+            }
+        }
+        
+        // When, Then and Verify
+        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
+            switch result {
+                case .success(let actual):
+                    XCTAssertEqual(actual, expected)
+                case .failure(_):
+                    XCTFail("Expected failure. Got success.")
+            }
+        }
+    }
 }
