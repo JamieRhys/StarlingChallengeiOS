@@ -13,6 +13,10 @@ import Cuckoo
 final class StarlingBankApiServiceTests: XCTestCase {
 // MARK: Setup and Teardown
     
+    private struct TestDto: Codable {
+        let id: String
+    }
+    
     var sut: StarlingBankApiService!
     var mockNetworkClient: MockNetworkClientProtocol!
     
@@ -34,69 +38,54 @@ final class StarlingBankApiServiceTests: XCTestCase {
     
     // Perform Request
     
-    func test_performRequest_whenSuccessResponse_thenCompletionCalledWithSuccess() {
+    func test_givenValidParams_whenPerformingRequest_thenResponseIsSuccessful() async throws {
         // Setup
-        let expected = AccountHolderDto(
-            accountHolderUid: UUID().uuidString,
-            accountHolderType: "Primary"
+        let expected = TestDto(id: "123")
+        
+        stub(mockNetworkClient) { stub in
+            when(
+                stub.request(url: any(), headers: any(), method: equal(to: .get), type: any())
+            ).thenReturn(expected)
+        }
+        
+        // When
+        let actual = try await sut.performRequest(
+            path: "path",
+            additionalHeaders: [:],
+            method: .get,
+            type: TestDto.self
         )
         
-        stub(mockNetworkClient) { stub in
-            when(stub.request(
-                url: any(),
-                headers: any(),
-                method: equal(to: .get),
-                type: any(),
-                completion: any()
-            )).then { _, _, _, _, completion in
-                completion(.success(expected))
-            }
-        }
-        
-        // When, Then and Verify
-        sut.performRequest(
-            path: "path",
-            additionalHeaders: [:],
-            method: .get,
-            type: AccountHolderDto.self,
-        ) { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                case .failure(let error):
-                    XCTFail("Expected to success. Got error: \(error)")
-            }
-        }
+        // Then and verify
+        XCTAssertEqual(actual.id, expected.id)
     }
-    
-    func test_performRequest_whenFailureResponse_thenErrorReturned() {
+  
+    func test_givenFailureResponse_whenPerformingRequest_thenApiErrorIsReturned() async throws {
         // Setup
         let expected = ApiErrors.unauthorised
+        
         stub(mockNetworkClient) { stub in
-            when(stub.request(
-                url: any(),
-                headers: any(),
-                method: any(),
-                type: any(AccountHolderDto.Type.self),
-                completion: any())
-            ).then { _, _, _, _, completion in
-                completion(.failure(expected))
-            }
+            when(
+                stub.request(
+                    url: any(),
+                    headers: any(),
+                    method: any(),
+                    type: any(TestDto.Type.self),
+                )
+            ).thenThrow(expected)
         }
         
-        // When, then and Verify
-        sut.performRequest(
-            path: "path",
-            additionalHeaders: [:],
-            method: .get,
-            type: AccountHolderDto.self,
-        ) { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected to fail. Got success instead")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        // When, then and verify
+        do {
+            let _ = try await sut.performRequest(
+                path: "path",
+                additionalHeaders: [:],
+                method: .get,
+                type: TestDto.self,
+            )
+            XCTFail("Expected to fail, succeeded instead")
+        } catch let actual as ApiErrors {
+            XCTAssertEqual(actual, expected)
         }
     }
 }

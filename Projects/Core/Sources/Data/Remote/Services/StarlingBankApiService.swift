@@ -25,136 +25,84 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         self.networkClient = networkClient
     }
     
-    public func fetchAccountHolder(completion: @escaping (Result<AccountHolderDto, ApiErrors>) -> Void) {
-        performRequest(
+    public func fetchAccountHolder() async throws -> AccountHolderDto {
+        return try await performRequest(
             path: "account-holder",
-            additionalHeaders: [:],
             method: .get,
             type: AccountHolderDto.self,
-            completion: completion
         )
     }
     
-    public func fetchIndividual(completion: @escaping (Result<IndividualDto, ApiErrors>) -> Void) {
-        performRequest(
+    public func fetchIndividual() async throws -> IndividualDto {
+        return try await performRequest(
             path: "account-holder/individual",
-            additionalHeaders: [:],
             method: .get,
             type: IndividualDto.self,
-            completion: completion
         )
     }
     
-    public func fetchAccounts(completion: @escaping (Result<AccountsResponseDto, ApiErrors>) -> Void) {
-        performRequest(
+    public func fetchAccounts() async throws -> AccountsResponseDto {
+        return try await performRequest(
             path: "accounts",
-            additionalHeaders: [:],
             method: .get,
             type: AccountsResponseDto.self,
-            completion: completion
         )
     }
     
-    public func fetchFeed(
-        accountUid: String,
-        categoryUid: String,
-        changesSince: String,
-        completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
-    ) {
-        // 1. Build the path only
-        let path = "feed/account/\(accountUid)/category/\(categoryUid)"
-        
-        // 2. Pass the query items separately (or as a dictionary)
-        let queryItems = [URLQueryItem(name: "changesSince", value: changesSince)]
-        
-        performRequest(
-            path: path,
-            queryItems: queryItems,
-            additionalHeaders: [:],
+    public func fetchFeed(accountUid: String, categoryUid: String, changesSince: String) async throws -> FeedResponseDto {
+        return try await performRequest(
+            path: "feed/account/\(accountUid)/category/\(categoryUid)",
+            queryItems: [URLQueryItem(name: "changesSince", value: changesSince)],
             method: .get,
             type: FeedResponseDto.self,
-            completion: completion
         )
     }
     
-    public func fetchSettledTransactionsBetween(
-        accountUid: String,
-        minDate: String,
-        maxDate: String,
-        completion: @escaping (Result<FeedResponseDto, ApiErrors>) -> Void
-    ) {
-        // 1. Build the path only
-        let path = "feed/account/\(accountUid)/settled-transactions-between"
-        
-        // 2. Pass the query items separately (or as a dictionary)
-        let queryItems = [
-            URLQueryItem(name: "minTransactionTimestamp", value: minDate),
-            URLQueryItem(name: "maxTransactionTimestamp", value: maxDate)
-        ]
-        
-        performRequest(
-            path: path,
-            queryItems: queryItems,
-            additionalHeaders: [:],
+    public func fetchSettledTransactionsBetween(accountUid: String, minDate: String, maxDate: String) async throws -> FeedResponseDto {
+        return try await performRequest(
+            path: "feed/account/\(accountUid)/settled-transactions-between",
+            queryItems: [
+                URLQueryItem(name: "minTransactionTimestamp", value: minDate),
+                URLQueryItem(name: "maxTransactionTimestamp", value: maxDate)
+            ],
             method: .get,
-            type: FeedResponseDto.self,
-            completion: completion
+            type: FeedResponseDto.self
         )
     }
     
-    public func fetchBalance(accountUid: String, completion: @escaping (Result<BalanceDto, ApiErrors>) -> Void) {
-        performRequest(
+    public func fetchBalance(accountUid: String) async throws -> BalanceDto {
+        return try await performRequest(
             path: "accounts/\(accountUid)/balance",
-            additionalHeaders: [:],
             method: .get,
-            type: BalanceDto.self,
-            completion: completion
+            type: BalanceDto.self
         )
     }
     
-// MARK: - Perform Request Utility
+    // MARK: - Perform Request Utility
     
     func performRequest<T: Codable>(
         path: String,
         queryItems: [URLQueryItem]? = nil,
-        additionalHeaders: [String : String]?,
+        additionalHeaders: [String : String]? = nil,
         method: HTTPMethod,
         type: T.Type,
-        completion: @escaping (Result<T, ApiErrors>) -> Void
-    ) {
-        let url = baseURL.appendingPathComponent(path)
+    ) async throws -> T {
+        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
         
-        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        if let queryItems = queryItems {
-            components?.queryItems = queryItems
-        }
+        if let queryItems = queryItems { components?.queryItems = queryItems }
         
         guard let finalUrl = components?.url else {
-            completion(.failure(ApiErrors.invalidUrl))
-            return
+            throw ApiErrors.invalidUrl
         }
         
         var headers: HTTPHeaders = ["Authorization": authorisationHeader]
+        additionalHeaders?.forEach { key, value in headers[key] = value }
         
-        additionalHeaders?.forEach { key, value in
-            headers[key] = value
-        }
-        
-        networkClient.request(
+        return try await networkClient.request(
             url: finalUrl,
             headers: headers,
             method: method,
-            type: type.self,
-            completion: { result in
-                switch result {
-                    case .success(let response):
-                        Logger.statistics.info("Data fetched successfully for path: \(path)")
-                        completion(.success(response))
-                    case .failure(let error):
-                        Logger.statistics.error("Failed to fetch data for path \(path): \(error)")
-                        completion(.failure(error))
-                }
-            }
+            type: type.self
         )
     }
 }
