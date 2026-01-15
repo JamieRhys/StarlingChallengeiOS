@@ -23,178 +23,110 @@ final class HomeRepository: HomeRepositoryProtocol {
         self.isoDateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     }
     
-    func fetchAccountHolder(completion: @escaping (Result<AccountHolder, RepositoryErrors>) -> Void) async {
+    func fetchAccountHolder() async throws -> AccountHolder {
         do {
+            // Check if the database has anything saved already.
             let dbResult = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil)
             
             if dbResult.isEmpty {
-                let individualDto = try await withCheckedThrowingContinuation { continuation in
-                    apiService.fetchIndividual { result in
-                        switch result {
-                            case .success(let dto):
-                                continuation.resume(returning: dto)
-                            case .failure(let error):
-                                continuation.resume(throwing: error)
-                        }
-                    }
-                }
+                // If the result is empty, we need to fetch the data we need.
+                let calendar = Calendar.current
+                let date = Date()
                 
-                let accountHolderDto = try await withCheckedThrowingContinuation { continuation in
-                    apiService.fetchAccountHolder { result in
-                        switch result {
-                            case .success(let dto):
-                                continuation.resume(returning: dto)
-                            case .failure(let error):
-                                continuation.resume(throwing: error)
-                        }
-                    }
-                }
                 
-                let accountDto: AccountDto = try await withCheckedThrowingContinuation { continuation in
-                    apiService.fetchAccounts { result in
-                        switch result {
-                            case .success(let dtos):
-                                if let account = dtos.accounts.first {
-                                    continuation.resume(returning: account)
-                                } else {
-                                    continuation.resume(throwing: RepositoryErrors.missingAccountInformationError)
-                                }
-                            case .failure(let error):
-                                continuation.resume(throwing: error)
-                        }
-                    }
+                let individualDto = try await apiService.fetchIndividual()
+                let accountHolderDto = try await apiService.fetchAccountHolder()
+                guard let accountDto = try await apiService.fetchAccounts().accounts.first else {
+                    throw RepositoryErrors.missingAccountInformationError
                 }
-                
-                let currentDate = Calendar.current.date(byAdding: .dayOfYear, value: 0, to: Date()) ?? Date()
-                let oneWeekAgo = Calendar.current.date(byAdding: .dayOfYear, value: -7, to: currentDate) ?? Date()
-                
-                let feedResponseDto = await withCheckedContinuation { continuation in
-                    apiService.fetchSettledTransactionsBetween(
-                        accountUid: accountDto.accountUid,
-                        minDate: isoDateFormatter.string(from: oneWeekAgo),
-                        maxDate: isoDateFormatter.string(from: currentDate)
-                    ) { result in
-                        switch result {
-                            case .success(let dto):
-                                continuation.resume(returning: dto)
-                            case .failure(_):
-                                continuation.resume(returning: FeedResponseDto(feedItems: []))
-                        }
-                    }
-                }
-                
-                let balanceDto = try await withCheckedThrowingContinuation { continuation in
-                    apiService.fetchBalance(accountUid: accountDto.accountUid) { result in
-                        switch result {
-                            case .success(let dto):
-                                continuation.resume(returning: dto)
-                            case .failure(let error):
-                                continuation.resume(throwing: error)
-                        }
-                    }
-                }
+                let feedResponseDto = try await apiService.fetchSettledTransactionsBetween(
+                    accountUid: accountDto.accountUid,
+                    minDate: isoDateFormatter.string(from: calendar.date(byAdding: .day, value: 0, to: date) ?? date),
+                    maxDate: isoDateFormatter.string(from: calendar.date(byAdding: .day, value: -7, to: date) ?? date)
+                )
+                let balanceDto = try await apiService.fetchBalance(accountUid: accountDto.accountUid)
                 
                 let domain = try AccountHolderMapper.toDomain(
                     accountHolderDto: accountHolderDto,
                     individualDto: individualDto,
                     accountDto: accountDto,
                     feedResponseDto: feedResponseDto,
-                    balanceDto: balanceDto,
+                    balanceDto: balanceDto
                 )
                 
-                let persistence = try AccountHolderMapper.toPersistence(object: domain)
+                // Once fetched and mapped to our Domain model, also map it to a persistence object and save it
+                try persistenceStore.save(try AccountHolderMapper.toPersistence(object: domain))
                 
-                _ = try? persistenceStore.save(persistence)
-                
-                completion(.success(domain))
+                return domain
             } else {
-                let domain = try AccountHolderMapper.toDomain(object: dbResult.first!)
-                completion(.success(domain))
+                // Check if we have a valid first result
+                guard let object = dbResult.first else {
+                    throw RepositoryErrors.missingAccountInformationError
+                }
+                
+                return try AccountHolderMapper.toDomain(object: object)
             }
-        } catch let error as PersistenceError {
-            Logger.statistics.error("Error found: \(error)")
-            switch error {
-                case PersistenceError.threadMismatch, PersistenceError.unknownError(_):
-                    completion(.failure(RepositoryErrors.internalError))
-                case PersistenceError.migrationRequired, PersistenceError.writeError, PersistenceError.fetchError:
-                    completion(.failure(RepositoryErrors.parsingError))
-            }
-        } catch let error as ApiErrors {
-            Logger.statistics.error("Error found: \(error)")
-            switch error {
-                case ApiErrors.unauthorised, ApiErrors.forbidden:
-                    completion(.failure(RepositoryErrors.invalidAccessTokenError))
-                case ApiErrors.notFound, ApiErrors.tooManyRequests:
-                    completion(.failure(RepositoryErrors.missingAccountInformationError))
-                case ApiErrors.internalServerError, ApiErrors.unknownStatusCode(_),
-                    ApiErrors.networkError(_), ApiErrors.invalidUrl:
-                    completion(.failure(RepositoryErrors.internalError))
-            }
-        } catch let error as MappingErrors {
-            Logger.statistics.error("Error found: \(error)")
-            completion(.failure(RepositoryErrors.parsingError))
-        } catch {
-            Logger.statistics.error("Unhandled error found: \(error)")
-            completion(.failure(RepositoryErrors.internalError))
+        } catch let error {
+            throw mapToRepositoryErrors(error)
         }
     }
     
-    func fetchSettledTransactionsBetween(minDate: Date, maxDate: Date, completion: @escaping (Result<[FeedItem], RepositoryErrors>) -> Void) async {
+    func fetchSettledTransactionsBetween(minDate: Date, maxDate: Date) async throws -> [FeedItem] {
         do {
-            let accountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil).first
-            
-            let feedResponseDto = await withCheckedContinuation { continuation in
-                apiService.fetchSettledTransactionsBetween(
-                    accountUid: accountHolder?.account?.uuid.uuidString ?? "",
-                    minDate: minDate.ISO8601Format(),
-                    maxDate: maxDate.ISO8601Format(),
-                ) { result in
-                    switch result {
-                        case .success(let dto):
-                            continuation.resume(returning: dto)
-                        case .failure(_):
-                            continuation.resume(returning: FeedResponseDto(feedItems: []))
-                    }
-                }
+            // Get the account holder from persistence.
+            guard let accountUid = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil).first?.account?.uuid.uuidString else {
+                throw RepositoryErrors.missingAccountInformationError
             }
             
-            let feedItems = try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)
+            // Now fetch all settled transactions in the given min and max dates provided.
+            let feedResponseDto = try await apiService.fetchSettledTransactionsBetween(
+                accountUid: accountUid,
+                minDate: minDate.ISO8601Format(),
+                maxDate: maxDate.ISO8601Format()
+            )
             
-            // Delete all transactions in database currently and replace with the newly fetched transactions (if present).
-            Task {
-                try persistenceStore.deleteAll(RealmFeedItem.self)
-                
-                let _ = try feedItems.map { item in
-                    try persistenceStore.save(FeedItemMapper.toPersistenceStore(from: item))
-                }
+            // Map the dtos to their domain models
+            let domain = try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)
+            
+            // delete all feed items currently saved in the database and re-save the new ones.
+            try persistenceStore.deleteAll(RealmFeedItem.self)
+            let _ = try domain.map { item in
+                try persistenceStore.save(FeedItemMapper.toPersistenceStore(from: item))
             }
             
-            completion(.success(feedItems))
-        } catch let error as PersistenceError {
-            Logger.statistics.error("Error found: \(error)")
-            switch error {
-                case PersistenceError.threadMismatch, PersistenceError.unknownError(_):
-                    completion(.failure(RepositoryErrors.internalError))
-                case PersistenceError.migrationRequired, PersistenceError.writeError, PersistenceError.fetchError:
-                    completion(.failure(RepositoryErrors.parsingError))
-            }
-        } catch let error as ApiErrors {
-            Logger.statistics.error("Error found: \(error)")
-            switch error {
-                case ApiErrors.unauthorised, ApiErrors.forbidden:
-                    completion(.failure(RepositoryErrors.invalidAccessTokenError))
-                case ApiErrors.notFound, ApiErrors.tooManyRequests:
-                    completion(.failure(RepositoryErrors.missingAccountInformationError))
-                case ApiErrors.internalServerError, ApiErrors.unknownStatusCode(_),
-                    ApiErrors.networkError(_), ApiErrors.invalidUrl:
-                    completion(.failure(RepositoryErrors.internalError))
-            }
-        } catch let error as MappingErrors {
-            Logger.statistics.error("Error found: \(error)")
-            completion(.failure(RepositoryErrors.parsingError))
-        } catch {
-            Logger.statistics.error("Unhandled error found: \(error)")
-            completion(.failure(RepositoryErrors.internalError))
+            return domain
+        } catch let error {
+            throw mapToRepositoryErrors(error)
         }
+    }
+    
+// MARK: - Helper functions
+    
+    private func mapToRepositoryErrors(_ error: Error) -> RepositoryErrors {
+        if let mappedError = error as? PersistenceError {
+            switch mappedError {
+                case .threadMismatch, .unknownError(_):
+                    return .internalError
+                case .migrationRequired, .writeError, .fetchError:
+                    return .parsingError
+            }
+        }
+        
+        if let mappedError = error as? ApiErrors {
+            switch mappedError {
+                case .unauthorised, .forbidden:
+                    return .invalidAccessTokenError
+                case .notFound, .tooManyRequests:
+                    return .missingAccountInformationError
+                case .internalServerError, .invalidUrl, .networkError, .unknownStatusCode:
+                    return .internalError
+            }
+        }
+        
+        if let mappedError = error as? MappingErrors {
+            return .parsingError
+        }
+        
+        return .internalError
     }
 }
