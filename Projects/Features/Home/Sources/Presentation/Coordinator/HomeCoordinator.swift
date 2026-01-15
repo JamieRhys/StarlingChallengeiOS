@@ -15,7 +15,10 @@ public final class HomeCoordinator: CoordinatorProtocol {
     public var navController: UINavigationController
     
     private let repository: HomeRepositoryProtocol
-    private let parentCoordinator: CoordinatorProtocol
+    private weak let parentCoordinator: CoordinatorProtocol?
+    
+    private let viewModel: HomeViewModel
+    private let vc: HomeViewController
     
     public init(
         navController: UINavigationController,
@@ -29,19 +32,17 @@ public final class HomeCoordinator: CoordinatorProtocol {
             apiService: apiService,
             persistenceStore: persistenceStore,
         )
+        
+        self.viewModel = HomeViewModel(
+            repository: repository
+        )
+        
+        self.vc = HomeViewController(viewModel: viewModel)
     }
     
     public func start() {
-        Task {
-            await repository.fetchAccountHolder { result in
-                switch result {
-                    case .success(let accountHolder):
-                        Logger.statistics.info("Account Holder fetched: \(accountHolder.uuid)")
-                    case .failure(let error):
-                        Logger.statistics.error("Failed to fetch Account Holder: \(error)")
-                }
-            }
-        }
+        vc.coordinator = self
+        navController.setViewControllers([vc], animated: true)
     }
     
     public func childDidFinish(_ child: any Core.CoordinatorProtocol) {
