@@ -6,6 +6,7 @@ sources = [
     "../Sources/Utils/Configuration/ConfigurationProtocol.swift",
     "../Sources/Data/Remote/Client/NetworkClientProtocol.swift",
     "../Sources/Data/Remote/Client/SessionProtocol.swift",
+    "../Sources/Data/Remote/Client/DataRequestProtocol.swift",
     "../Sources/Data/Local/Database/PersistenceStoreProtocol.swift",
     "../Sources/Data/Remote/Services/StarlingBankApiServiceProtocol.swift",
 ]

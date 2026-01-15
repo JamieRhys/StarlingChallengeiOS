@@ -60,24 +60,28 @@ final class HomeViewModel {
             }
             .compactMap { $0 } // Remove any optionals.
             .subscribe(onNext: { [weak self] range in
+                guard let self = self else { return }
+                        
+                // Update the UI
+                self.viewState.selectedWeekRange.accept(self.formatRangeForDisplay(from: range))
+                
+                // Fetch the new transaction data using the new date range.
                 Task {
-                    // Update the selectedWeekRange label
-                    self?.viewState.selectedWeekRange.accept(self?.formatRangeForDisplay(from: range) ?? "")
-                    
-                    // Request a fresh batch of data for the selected week.
-                    await self?.repository.fetchSettledTransactionsBetween(minDate: range.minDate, maxDate: range.maxDate) { result in
-                        switch result {
-                            case .success(let transactions):
-                                self?.viewState.transactionList.accept(transactions.map { item in
-                                    item.convertToTransactionItem()
-                                })
-                                
-                                // Also check if there is a round up amount present within the transaction list.
-                                self?.updateTertiaryBalance(feedItems: transactions)
-                            case .failure(let error):
-                                self?.viewState.errorDescription.accept("\(error.localizedDescription)")
-                                self?.viewState.showErrorAlert.accept(true)
-                        }
+                    do {
+                        let transactions = try await self.repository.fetchSettledTransactionsBetween(
+                            minDate: range.minDate,
+                            maxDate: range.maxDate
+                        )
+                        
+                        // Map to UI items and update the list
+                        self.viewState.transactionList.accept(transactions.map { item in item.convertToTransactionItem() })
+                        
+                        // Update the round up label if there are any eligible transactions available.
+                        self.updateTertiaryBalance(feedItems: transactions)
+                        
+                    } catch {
+                        self.viewState.errorDescription.accept(error.localizedDescription)
+                        self.viewState.showErrorAlert.accept(true)
                     }
                 }
             })
@@ -86,26 +90,27 @@ final class HomeViewModel {
     
     private func loadData() {
         Task {
-            await repository.fetchAccountHolder { result in
-                switch result {
-                    case .success(let accountHolder):
-                        self.viewState.customerGreeting.accept("Hello \(accountHolder.firstName)")
-                        self.viewState.accountName.accept(accountHolder.account.name)
-                        self.viewState.availableBalance.accept(accountHolder.account.balance.effectiveBalance.formattedBalance)
-                        self.viewState.totalBalance.accept(accountHolder.account.balance.clearedBalance.formattedBalance)
-                        
-                        // Convert the transaction list to an array of TransactionItems and publish to list view.
-                        self.viewState.transactionList.accept(accountHolder.account.feed.map { item in item.convertToTransactionItem() })
-                        
-                        // Initially set the tertiary balance to the pending amount (even if zero).
-                        self.viewState.tertiaryBalance.accept(.pending(accountHolder.account.balance.pendingTransactions.formattedBalance))
-                        
-                        // Calculate and update the tertiary balance if there is a round up amount present.
-                        self.updateTertiaryBalance(feedItems: accountHolder.account.feed)
-                    case .failure(let error):
-                        self.viewState.errorDescription.accept("\(error.localizedDescription)")
-                        self.viewState.showErrorAlert.accept(true)
-                }
+            do {
+                // Try to get the account holder data
+                let accountHolder = try await repository.fetchAccountHolder()
+                
+                // If we're successful (haven't thrown an error), update the UI.
+                viewState.customerGreeting.accept("Hello \(accountHolder.firstName)")
+                viewState.accountName.accept(accountHolder.account.name)
+                viewState.availableBalance.accept(accountHolder.account.balance.effectiveBalance.formattedBalance)
+                viewState.totalBalance.accept(accountHolder.account.balance.clearedBalance.formattedBalance)
+                
+                // Initially set the tertiary balance to the pending amount (even if zero).
+                viewState.tertiaryBalance.accept(.pending(accountHolder.account.balance.pendingTransactions.formattedBalance))
+                
+                // Calculate and update the tertiary balance if there is a round up amount present.
+                updateTertiaryBalance(feedItems: accountHolder.account.feed)
+                
+                // Convert the transaction list to an array of TransactionItems and publish to list view.
+                viewState.transactionList.accept(accountHolder.account.feed.map { item in item.convertToTransactionItem() })
+            } catch let error as RepositoryErrors {
+                viewState.errorDescription.accept(error.localizedDescription)
+                viewState.showErrorAlert.accept(true)
             }
         }
     }

@@ -10,28 +10,20 @@ import Foundation
 
 public protocol DataRequestProtocol {
     @discardableResult
-    func validate(statusCode: Range<Int>) -> Self
+    func validate(statusCode: Range<Int>) -> DataRequestProtocol
     
-    @discardableResult
-    func responseDecodable<T: Decodable>(
-        of type: T.Type,
-        completionHandler: @escaping (AFDataResponse<T>) -> Void
-    ) -> Self
+    func value<T: Decodable>(of type: T.Type) async throws -> T
 }
 
 extension DataRequest: DataRequestProtocol {
-    public func responseDecodable<T: Decodable>(
-        of type: T.Type,
-        completionHandler: @escaping (AFDataResponse<T>) -> Void
-    ) -> Self {
-        return self.responseDecodable(
-            of: type,
-            queue: .main,
-            dataPreprocessor: DataResponseSerializer.defaultDataPreprocessor,
-            decoder: JSONDecoder(),
-            emptyResponseCodes: DataResponseSerializer.defaultEmptyResponseCodes,
-            emptyRequestMethods: DataResponseSerializer.defaultEmptyRequestMethods,
-            completionHandler: completionHandler
-        )
+    
+    @discardableResult
+    public func validate(statusCode: Range<Int>) -> DataRequestProtocol {
+        return self.validate(statusCode: statusCode) as DataRequest
+    }
+    
+    public func value<T: Decodable>(of type: T.Type) async throws -> T {
+        // Now using Alamofire's native async implementation.
+        return try await self.serializingDecodable(type).value
     }
 }

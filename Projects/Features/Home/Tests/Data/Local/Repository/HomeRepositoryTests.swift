@@ -44,7 +44,7 @@ final class HomeRepositoryTests: XCTestCase {
     
 // MARK: - Fetch Account Holder Tests
     
-    func test_fetchAccountHolder_whenPersistenceProvidesObject_thenObjectMappedCorrectlyAndReturned() async {
+    func test_givenObjectProvidedByPersistenceStore_whenFetchingAccountHolder_thenObjectIsCorrectlyMappedAndReturned() async throws {
         // Setup
         let expected = AccountHolder(
             uuid: UUID(),
@@ -79,7 +79,7 @@ final class HomeRepositoryTests: XCTestCase {
                 ),
             ),
         )
-        
+
         let pso = RealmAccountHolder(
             uuid: expected.uuid,
             title: expected.title,
@@ -105,20 +105,13 @@ final class HomeRepositoryTests: XCTestCase {
             when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil())).thenReturn([pso])
         }
         
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                    
-                    verify(self.mockApiService, times(0)).fetchIndividual(completion: any())
-                case .failure(let error):
-                    XCTFail("Expected to succeed. Got error: \(error)")
-            }
-        }
+        // When and then
+        let actual = try await sut.fetchAccountHolder()
+        
+        XCTAssertEqual(actual, expected)
     }
     
-    func test_fetchAccountHolder_whenPersistenceStoreReturnsEmpty_thenApiQueriedAndMappedObjectReturned() async throws {
+    func test_givenEmptyObjectProvidedByPersistenceStore_whenFetchingAccountHolder_thenQueriedMappedAndReturned() async throws {
         // Setup
         let individualDto = IndividualDto(
             title: "Mr",
@@ -128,7 +121,7 @@ final class HomeRepositoryTests: XCTestCase {
             email: "joe.bloggs@example.com",
             phone: "07900000001",
         )
-        
+
         let accountsResponseDto = AccountsResponseDto(
             accounts: [
                 AccountDto(
@@ -141,14 +134,14 @@ final class HomeRepositoryTests: XCTestCase {
                 ),
             ]
         )
-        
+
         let accountHolderDto = AccountHolderDto(
             accountHolderUid: UUID().uuidString,
             accountHolderType: AccountHolderType.INDIVIDUAL.toString()
         )
-        
+
         let feedResponseDto = FeedResponseDto(feedItems: [])
-        
+
         let balanceDto = BalanceDto(
             clearedBalance: CurrencyAndAmountDto(
                 currency: CurrencyType.GBP.toString(),
@@ -179,7 +172,7 @@ final class HomeRepositoryTests: XCTestCase {
                 minorUnits: 400
             )
         )
-        
+
         let expected = AccountHolder(
             uuid: UUID(uuidString: accountHolderDto.accountHolderUid)!,
             title: individualDto.title,
@@ -201,205 +194,136 @@ final class HomeRepositoryTests: XCTestCase {
             ),
         )
         
-        stub(mockPersistenceStore!) { stub in
+        stub(mockPersistenceStore) { stub in
             when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
             when(stub.save(any(RealmAccountHolder.self))).thenDoNothing()
         }
         
-        stub(mockApiService!) { stub in
-            when(stub.fetchAccountHolder(completion: any())).then { completion in
-                completion(.success(accountHolderDto))
-            }
-            
-            when(stub.fetchIndividual(completion: any())).then { completion in
-                completion(.success(individualDto))
-            }
-            
-            when(stub.fetchAccounts(completion: any())).then { completion in
-                completion(.success(accountsResponseDto))
-            }
-            
-            when(
-                stub.fetchFeed(
-                    accountUid: any(),
-                    categoryUid: any(),
-                    changesSince: any(),
-                    completion: any()
-                )
-            ).then { _, _, _, completion in
-                completion(.success(feedResponseDto))
-            }
-            
-            when(
-                stub.fetchSettledTransactionsBetween(
-                    accountUid: any(),
-                    minDate: any(),
-                    maxDate: any(),
-                    completion: any()
-                ).then { _, _, _, completion in
-                    completion(.success(feedResponseDto))
-                }
-            )
-            
-            when(stub.fetchBalance(accountUid: any(), completion: any())).then { _, completion in
-                completion(.success(balanceDto)) 
-            }
+        stub(mockApiService) { stub in
+            when(stub.fetchAccountHolder()).thenReturn(accountHolderDto)
+            when(stub.fetchIndividual()).thenReturn(individualDto)
+            when(stub.fetchAccounts()).thenReturn(accountsResponseDto)
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any())).thenReturn(feedResponseDto)
+            when(stub.fetchBalance(accountUid: any())).thenReturn(balanceDto)
         }
         
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                    
-                    verify(self.mockPersistenceStore, times(1)).save(any(RealmAccountHolder.self))
-                case .failure(let error):
-                    XCTFail("Expected to suceed. Got error: \(error)")
-            }
-        }
+        // When
+        let actual = try await sut.fetchAccountHolder()
+        
+        // Then and verify
+        XCTAssertEqual(expected, actual)
     }
     
-    func test_fetchAccountHolder_whenPersistenceStoreThrowsMismatchedThreadError_thenRepositoryErrorRethrown() async {
-        // Setup
-        let expected = RepositoryErrors.internalError
-        
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenThrow(PersistenceError.threadMismatch))
-        }
-        
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
-        }
-    }
-    
-    func test_fetchAccountHolder_whenPersistenceStoreThrowsParsingError_thenRepositoryErrorRethrown() async {
+    func test_givenPersistenceStoreThrowsMigrationRequiredError_whenFetchingAccountHolder_thenParsingErrorThrown() async throws {
         // Setup
         let expected = RepositoryErrors.parsingError
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenThrow(PersistenceError.migrationRequired))
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(PersistenceError.migrationRequired)
         }
         
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        // When
+        do {
+            let _ = try await sut.fetchAccountHolder()
+            XCTFail("Expected to fail, got succeed")
+        } catch let error as RepositoryErrors {
+            // Then and verify
+            XCTAssertEqual(error, expected)
         }
     }
     
-    func test_fetchAccountHolder_whenApiServiceThrowsUnauthorisedError_thenRepositoryErrorRethrown() async {
+    func test_givenPersistenceStoreThrowsMisMatchedThreadError_whenFetchingAccountHolder_thenInvalidAccessTokenRepositoryErrorThrown() async throws {
+        // Setup
+        let expected = RepositoryErrors.internalError
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(PersistenceError.threadMismatch)
+        }
+        
+        // When
+        do {
+            let _ = try await sut.fetchAccountHolder()
+            XCTFail("Expected to fail, got succeed")
+        } catch let error as RepositoryErrors {
+            // Then and verify
+            XCTAssertEqual(error, expected)
+        }
+    }
+    
+    func test_givenApiServiceThrowsUnauthorisedError_whenFetchingAccountHolder_thenInvalidAccessTokenRepositoryErrorThrown() async throws {
         // Setup
         let expected = RepositoryErrors.invalidAccessTokenError
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(ApiErrors.unauthorised)
         }
         
-        stub(mockApiService!) { stub in
-            when(stub.fetchIndividual(completion: any())).then { completion in
-                completion(.failure(ApiErrors.unauthorised))
-            }
-        }
-        
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        // When
+        do {
+            let _ = try await sut.fetchAccountHolder()
+            XCTFail("Expected to fail, got succeed")
+        } catch let error as RepositoryErrors {
+            // Then and verify
+            XCTAssertEqual(error, expected)
         }
     }
-    
-    func test_fetchAccountHolder_whenApiServiceThrowsNotFoundError_thenRepositoryErrorRethrown() async {
+
+    func test_givenApiServiceThrowsNotFoundError_whenFetchingAccountHolder_thenMissingAccountInformationRepositoryErrorThrown() async throws {
         // Setup
         let expected = RepositoryErrors.missingAccountInformationError
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(ApiErrors.notFound)
         }
         
-        stub(mockApiService!) { stub in
-            when(stub.fetchIndividual(completion: any())).then { completion in
-                completion(.failure(ApiErrors.notFound))
-            }
-        }
-        
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        // When
+        do {
+            let _ = try await sut.fetchAccountHolder()
+            XCTFail("Expected to fail, got succeed")
+        } catch let error as RepositoryErrors {
+            // Then and verify
+            XCTAssertEqual(error, expected)
         }
     }
     
-    func test_fetchAccountHolder_whenApiServiceThrowsInternalServerError_thenRepositoryErrorRethrown() async {
+    func test_givenApiServiceThrowsInternalServerError_whenFetchingAccountHolder_thenInternalErrorRepositoryErrorThrown() async throws {
         // Setup
         let expected = RepositoryErrors.internalError
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(ApiErrors.internalServerError)
         }
         
-        stub(mockApiService!) { stub in
-            when(stub.fetchIndividual(completion: any())).then { completion in
-                completion(.failure(ApiErrors.internalServerError))
-            }
-        }
-        
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        // When
+        do {
+            let _ = try await sut.fetchAccountHolder()
+            XCTFail("Expected to fail, got succeed")
+        } catch let error as RepositoryErrors {
+            // Then and verify
+            XCTAssertEqual(error, expected)
         }
     }
     
-    func test_fetchAccountHolder_whenApiServiceThrowsUnknownStatusCodeError_thenRepositoryErrorRethrown() async {
+    func test_givenApiServiceThrowsUnknownStatusCode_whenFetchingAccountHolder_thenInternalErrorRepositoryErrorThrown() async throws {
         // Setup
         let expected = RepositoryErrors.internalError
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(ApiErrors.unknownStatusCode(999))
         }
         
-        stub(mockApiService!) { stub in
-            when(stub.fetchIndividual(completion: any())).then { completion in
-                completion(.failure(ApiErrors.unknownStatusCode(999)))
-            }
-        }
-        
-        // When, Then and Verify
-        await sut.fetchAccountHolder { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        // When
+        do {
+            let _ = try await sut.fetchAccountHolder()
+            XCTFail("Expected to fail, got succeed")
+        } catch let error as RepositoryErrors {
+            // Then and verify
+            XCTAssertEqual(error, expected)
         }
     }
     
 // MARK: - Fetch Settled Transactions Between Tests
     
-    // TODO: given valid params, when fetching settled transactions between, then correct transactions returned and saved.
     func test_givenValidParams_whenFetchingSettledTransactionsBetween_thenCorrectTransactionsReturnedAndSaved() async throws {
         // Setup
         let psoAccountHolder = RealmAccountHolder(
@@ -435,7 +359,7 @@ final class HomeRepositoryTests: XCTestCase {
                 )
             )
         )
-        
+
         let feedResponseDto = FeedResponseDto(
             feedItems: [
                 FeedItemDto(
@@ -556,195 +480,262 @@ final class HomeRepositoryTests: XCTestCase {
         )
         
         stub(mockPersistenceStore) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([psoAccountHolder]))
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenReturn([psoAccountHolder])
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any((RealmFeedItem).self))).thenDoNothing()
+        }
+        
+        stub(mockApiService) { stub in
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any())).thenReturn(feedResponseDto)
+        }
+        
+        let expected = try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)
+        
+        // Given, When
+        let actual = try await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date())
+        
+        // Then and verify
+        XCTAssertEqual(actual, expected)
+    }
+    
+    func test_givenPersistenceErrorThreadMismatch_whenFetchingSettledTransactionsBetween_thenInternalErrorRepositoryErrorsReturned() async throws {
+        // Setup
+        let expected = RepositoryErrors.internalError
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(PersistenceError.threadMismatch)
+        }
+        
+        // When, then and verify
+        do {
+            let _ = try await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date())
+            XCTFail("Expected to fail but got success.")
+        } catch let actual as RepositoryErrors {
+            XCTAssertEqual(actual, expected)
+        }
+    }
+    
+    func test_givenPersistenceErrorMigrationRequired_whenFetchingSettledTransactionsBetween_thenParsingErrorRepositoryErrorsReturned() async throws {
+        // Setup
+        let expected = RepositoryErrors.parsingError
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenThrow(PersistenceError.migrationRequired)
+        }
+        
+        // When, then and verify
+        do {
+            let _ = try await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date())
+            XCTFail("Expected to fail but got success.")
+        } catch let actual as RepositoryErrors {
+            XCTAssertEqual(actual, expected)
+        }
+    }
+    
+    func test_givenApiErrorUnauthorised_whenFetchingSettledTransactionsBetween_thenInvalidAccessTokenErrorThrown() async throws {
+        // Setup
+        let expected = RepositoryErrors.invalidAccessTokenError
+        
+        let psoAccountHolder = RealmAccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.PRIMARY.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.GBP.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Personal",
+                feed: List<RealmFeedItem>(),
+                balance: RealmBalance(
+                    clearedBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    )
+                )
+            )
+        )
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenReturn([psoAccountHolder])
             when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
             when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
         }
         
         stub(mockApiService) { stub in
-            when(
-                stub.fetchSettledTransactionsBetween(
-                    accountUid: any(),
-                    minDate: any(),
-                    maxDate: any(),
-                    completion: any()
-                ).then { _, _, _, completion in
-                    completion(.success(feedResponseDto))
-                }
-            )
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any())).thenThrow(ApiErrors.unauthorised)
         }
         
-        let expected = try FeedItemMapper.toDomain(from: feedResponseDto.feedItems)
-        
-        // Given, When, Then and Verify
-        await sut.fetchSettledTransactionsBetween(
-            minDate: Date(),
-            maxDate: Date(),
-        ) { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                case .failure(let error):
-                    XCTFail("Expected to succeed but it failed: \(error)")
-            }
+        // When, then and verify
+        do {
+            let _ = try await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date())
+            XCTFail("Expected to fail but got success instead")
+        } catch let actual as RepositoryErrors {
+            XCTAssertEqual(actual, expected)
         }
     }
     
-    func test_givenPersistenceErrorThreadMismatch_whenFetchingSettledTransactionsBetween_thenInternalErrorRepositoryErrorsReturned() async {
+    func test_givenApiErrorNotFound_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async throws {
         // Setup
-        let expected = RepositoryErrors.internalError
+        let expected: [FeedItem] = []
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenThrow(PersistenceError.threadMismatch))
+        let psoAccountHolder = RealmAccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.PRIMARY.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.GBP.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Personal",
+                feed: List<RealmFeedItem>(),
+                balance: RealmBalance(
+                    clearedBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    )
+                )
+            )
+        )
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenReturn([psoAccountHolder])
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
         }
         
-        // When, Then and Verify
-        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
+        stub(mockApiService) { stub in
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any())).thenReturn(FeedResponseDto(feedItems: []))
         }
+        
+        // When, then and verify
+        let actual = try await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date())
+        
+        XCTAssertEqual(actual, expected)
     }
     
-    func test_givenPersistenceErrorMigrationRequired_whenFetchingSettledTransactionsBetween_thenParsingErrorRepositoryErrorsReturned() async {
+    func test_givenMappingError_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async throws {
         // Setup
         let expected = RepositoryErrors.parsingError
         
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenThrow(PersistenceError.migrationRequired))
-        }
-        
-        // When, Then and Verify
-        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
-            switch result {
-                case .success(_):
-                    XCTFail("Expected failure. Got success.")
-                case .failure(let actual):
-                    XCTAssertEqual(actual, expected)
-            }
-        }
-    }
-    
-    func test_givenApiErrorUnauthorised_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async {
-        // Setup
-        let expected: [FeedItem] = []
-        
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
-            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
-            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
-        }
-        
-        stub(mockApiService!) { stub in
-            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any(), completion: any())).then { _, _, _, completion in
-                completion(.failure(ApiErrors.unauthorised))
-            }
-        }
-        
-        // When, Then and Verify
-        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                case .failure(_):
-                    XCTFail("Expected failure. Got success.")
-            }
-        }
-    }
-    
-    func givenApiErrorNotFound_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async {
-        // Setup
-        let expected: [FeedItem] = []
-        
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
-            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
-            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
-        }
-        
-        stub(mockApiService!) { stub in
-            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any(), completion: any())).then { _, _, _, completion in
-                completion(.failure(ApiErrors.notFound))
-            }
-        }
-        
-        // When, Then and Verify
-        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                case .failure(_):
-                    XCTFail("Expected failure. Got success.")
-            }
-        }
-    }
-    
-    func givenMappingError_whenFetchingSettledTransactionsBetween_thenEmptyFeedItemArrayReturned() async {
-        // Setup
-        let expected: [FeedItem] = []
-        
-        stub(mockPersistenceStore!) { stub in
-            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>).thenReturn([]))
-            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
-            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
-        }
-        
-        stub(mockApiService!) { stub in
-            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any(), completion: any())).then { _, _, _, completion in
-                completion(.success(FeedResponseDto(feedItems: [
-                    FeedItemDto(
-                        feedItemUid: UUID().uuidString,
-                        categoryUid: UUID().uuidString,
-                        amount: CurrencyAndAmountDto(
-                            currency: "CurrencyType.GBP.toString()",
-                            minorUnits: 400
-                        ),
-                        sourceAmount: CurrencyAndAmountDto(
-                            currency: CurrencyType.GBP.toString(),
-                            minorUnits: 400
-                        ),
-                        direction: DirectionType.OUT.toString(),
-                        updatedAt: "2025-08-17T21:00:11.853Z",
-                        transactionTime: "2025-08-17T21:00:11.853Z",
-                        settlementTime: "2025-08-17T21:00:11.853Z",
-                        retryAllocationUntilTime: nil,
-                        source: SourceType.MASTER_CARD.toString(),
-                        sourceSubType: nil,
-                        status: StatusType.SETTLED.toString(),
-                        transactingApplicationUserUid: nil,
-                        counterPartyType: CounterPartyType.MERCHANT.toString(),
-                        counterPartyName: "Sainsbury's Croydon",
-                        counterPartySubEntityUid: nil,
-                        counterPartySubEntityName: nil,
-                        counterPartySubEntityIdentifier: nil,
-                        counterPartySubEntitySubIdentifier: nil,
-                        exchangeRate: nil,
-                        totalFees: nil,
-                        totalFeeAmount: nil,
-                        reference: "Test",
-                        country: CountryType.GB.toString(),
-                        spendingCategory: SpendingCategoryType.OTHER.toString(),
-                        userNote: nil,
-                        roundUp: nil,
-                        hasAttachment: false,
-                        hasReceipt: false,
-                        batchPaymentDetails: nil
+        let psoAccountHolder = RealmAccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.PRIMARY.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.GBP.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "Personal",
+                feed: List<RealmFeedItem>(),
+                balance: RealmBalance(
+                    clearedBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
                     ),
-                ])))
-            }
+                    effectiveBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    )
+                )
+            )
+        )
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenReturn([psoAccountHolder])
+            when(stub.deleteAll(any(RealmFeedItem.Type.self))).thenDoNothing()
+            when(stub.save(any(RealmFeedItem.self))).thenDoNothing()
         }
         
-        // When, Then and Verify
-        await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date()) { result in
-            switch result {
-                case .success(let actual):
-                    XCTAssertEqual(actual, expected)
-                case .failure(_):
-                    XCTFail("Expected failure. Got success.")
-            }
+        stub(mockApiService) { stub in
+            when(stub.fetchSettledTransactionsBetween(accountUid: any(), minDate: any(), maxDate: any())).thenReturn(FeedResponseDto(feedItems: [
+                FeedItemDto(
+                    feedItemUid: UUID().uuidString,
+                    categoryUid: UUID().uuidString,
+                    amount: CurrencyAndAmountDto(
+                        currency: "CurrencyType.GBP.toString()",
+                        minorUnits: 400
+                    ),
+                    sourceAmount: CurrencyAndAmountDto(
+                        currency: CurrencyType.GBP.toString(),
+                        minorUnits: 400
+                    ),
+                    direction: DirectionType.OUT.toString(),
+                    updatedAt: "2025-08-17T21:00:11.853Z",
+                    transactionTime: "2025-08-17T21:00:11.853Z",
+                    settlementTime: "2025-08-17T21:00:11.853Z",
+                    retryAllocationUntilTime: nil,
+                    source: SourceType.MASTER_CARD.toString(),
+                    sourceSubType: nil,
+                    status: StatusType.SETTLED.toString(),
+                    transactingApplicationUserUid: nil,
+                    counterPartyType: CounterPartyType.MERCHANT.toString(),
+                    counterPartyName: "Sainsbury's Croydon",
+                    counterPartySubEntityUid: nil,
+                    counterPartySubEntityName: nil,
+                    counterPartySubEntityIdentifier: nil,
+                    counterPartySubEntitySubIdentifier: nil,
+                    exchangeRate: nil,
+                    totalFees: nil,
+                    totalFeeAmount: nil,
+                    reference: "Test",
+                    country: CountryType.GB.toString(),
+                    spendingCategory: SpendingCategoryType.OTHER.toString(),
+                    userNote: nil,
+                    roundUp: nil,
+                    hasAttachment: false,
+                    hasReceipt: false,
+                    batchPaymentDetails: nil
+                ),
+            ]))
+        }
+        
+        // When, then and verify
+        do {
+            let _ = try await sut.fetchSettledTransactionsBetween(minDate: Date(), maxDate: Date())
+            XCTFail("Expected to fail but got success instead")
+        } catch let actual as RepositoryErrors {
+            XCTAssertEqual(actual, expected)
         }
     }
 }

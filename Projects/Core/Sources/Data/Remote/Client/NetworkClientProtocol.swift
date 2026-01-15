@@ -26,13 +26,12 @@ public protocol NetworkClientProtocol {
     ///     - headers: Optional HTTP headers to include within the request.
     ///     - method: The HTTP method to be used (e.g. POST and GET).
     ///     - type: The expected response type to be decoded.
-    ///     - completion: The Completion Handler called with either decoded response or
-    ///     an error if the request or decoding fails.
+    /// - Throws: `ApiErrors` when a network request fails.
+    /// - Returns: The requested object type.
     func request<T: Codable>(
         url: URL,
         headers: HTTPHeaders?,
         method: HTTPMethod,
-        type: T.Type,
-        completion: @escaping (Result<T, ApiErrors>) -> Void,
-    )
+        type: T.Type
+    ) async throws -> T
 }
