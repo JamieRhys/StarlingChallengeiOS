@@ -22,6 +22,8 @@ public protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `AccountHolderDto` or an error if the request fails.
+    /// - Throws: `ApiErrors` if there is a failure with the API request
+    /// - Returns: the `AccountHolderDto` which holds all accounts associated with the access token.
     func fetchAccountHolder() async throws -> AccountHolderDto
     
     
@@ -32,6 +34,8 @@ public protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `IndividualDto` or an error if the request fails.
+    /// - Throws: `ApiErrors` if there is a failure with the API request
+    /// - Returns: the `IndividualDto` which holds the individuals information associated with the access token.
     func fetchIndividual() async throws -> IndividualDto
     
     /// Fetches all accounts relating to an individual using their access token.
@@ -41,6 +45,8 @@ public protocol StarlingBankApiServiceProtocol {
     ///
     /// - Parameter completion: The completion handler called with either the decoded
     /// `AccountsResponseDto` or an error if the request fails.
+    /// - Throws: `ApiErrors` if there is a failure with the API request
+    /// - Returns: the `AccountsResponseDto` which holds all accounts associated with the access token.
     func fetchAccounts() async throws -> AccountsResponseDto
     
     /// Fetches all `FeedItem`'s within a given `changesSince` timeframe for the selected account.
@@ -53,6 +59,8 @@ public protocol StarlingBankApiServiceProtocol {
     ///     - categoryUid: The sub-division of an account. The default category holds the main balance and transactions. This is used normally.
     ///     - changesSince: A `Date` mapped to a `String` type of the time scale wanted to be retrieved. E.g. the last week.
     ///     - completion: The completion handler called with either the decoded `FeedResponseDto` if successful or an error if the request fails.
+    /// - Throws: `ApiErrors` if there is a failure with the API request
+    /// - Returns: The `FeedResponseDto` which holds all transactions within the `changesSince` timestamp.
     func fetchFeed(accountUid: String, categoryUid: String, changesSince: String) async throws -> FeedResponseDto
     
     /// Fetches settled `FeedItem`'s within a given start and end date.
@@ -62,6 +70,8 @@ public protocol StarlingBankApiServiceProtocol {
     ///     - minDate: The minimum transaction timestamp to acquire.
     ///     - maxDate: The maximum transaction timestamp to acquire.
     ///     - completion: The completion handler called with either the decoded `FeedResponseDto` if successful or an error if the request fails.
+    /// - Throws: `ApiErrors` if there is a failure with the API request
+    /// - Returns: the `FeedResponseDto` which holds all transactions within the given `minDate` and `maxDate` timestamps.
     func fetchSettledTransactionsBetween(accountUid: String, minDate: String, maxDate: String) async throws -> FeedResponseDto
     
     /// Fetches the `BalanceDto` for the provided account UUID.
@@ -69,5 +79,11 @@ public protocol StarlingBankApiServiceProtocol {
     /// - Parameters:
     ///     - accountUid: The account unique identifier as a `String` type. This points to the chosen account to acquire thet `BalanceDto`.
     ///     - completion: The completion handler called with either the decoded `BalanceDto` if successful, or an error if the request fails.
+    /// - Throws: `ApiErrors` if there is a failure with the API request
+    /// - Returns: the `BalanceDto` which holds all balance information associated with the `accountUid`.
     func fetchBalance(accountUid: String) async throws -> BalanceDto
+    
+    func fetchSavingsGoals(accountUid: String) async throws -> SavingsGoalResponseDto
+    
+    func createSavingsGoal(accountUid: String)
 }
