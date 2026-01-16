@@ -83,7 +83,19 @@ public protocol StarlingBankApiServiceProtocol {
     /// - Returns: the `BalanceDto` which holds all balance information associated with the `accountUid`.
     func fetchBalance(accountUid: String) async throws -> BalanceDto
     
+    /// Fetches all savings goals associated with the provided account.
+    ///
+    /// - Parameter accountUid: The account unique identifier s aa `String` type. This points to the chosen account to acquire all savings goals associated.
+    /// - Throws: `ApiErrors` if there is a failure with the API request.
+    /// - Returns: `SavingsGoalResponse` which contains an array of all `SavingsGoalDto` if present.
     func fetchSavingsGoals(accountUid: String) async throws -> SavingsGoalResponseDto
     
-    func createSavingsGoal(accountUid: String)
+    /// Creates a savings goal for the provided account.
+    ///
+    /// - Parameters:
+    ///     - accountUid: The account unique identifier as a `String` type. This points to the chosen account to create the space.
+    ///     - using: The `CreateSavingsGoalRequestDto` which provides all data needed to create the space.
+    /// - Throws: `ApiErrors` if there is failure in the API request.
+    /// - Returns: A `SavingsGoalResponseDto` which houses the unique identifier as well as a flag to let us know if it was successful in creating the space.
+    func createSavingsGoal(accountUid: String, using request: CreateSavingsGoalRequestDto) async throws -> SavingsGoalResponseDto
 }

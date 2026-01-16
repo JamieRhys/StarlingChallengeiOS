@@ -11,23 +11,28 @@ import OSLog
 
 /// The concrete implementation for `NetworkClientProtocol`.
 public class NetworkClient: NetworkClientProtocol {
+    
     private let session: SessionProtocol
     
     public init(session: SessionProtocol = AF) {
         self.session = session
     }
     
-    public func request<T: Codable>(
+    public func request<T: Codable, R: Encodable>(
         url: URL,
         headers: HTTPHeaders?,
         method: HTTPMethod,
+        parameters: R? = nil,
+        encoder: ParameterEncoder = JSONParameterEncoder.default,
         type: T.Type
     ) async throws -> T {
         do {
             return try await session.request(
                 url,
                 method: method,
-                headers: headers
+                headers: headers,
+                parameters: parameters,
+                encoder: encoder,
             )
             .validate(statusCode: 200..<300)
             .value(of: type)

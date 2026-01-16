@@ -15,6 +15,7 @@ import OSLog
 /// This class is responsible for constructing Starling Bank API specific API requests, including endpoints and
 /// headers while delegating the network execution to the `NetworkClientProtocol`.
 public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
+    
     private let baseURL: URL
     private let authorisationHeader: String
     private let networkClient: NetworkClientProtocol
@@ -25,10 +26,13 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         self.networkClient = networkClient
     }
     
+// MARK: - Account Holder Requests
+    
     public func fetchAccountHolder() async throws -> AccountHolderDto {
         return try await performRequest(
             path: "account-holder",
             method: .get,
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
             type: AccountHolderDto.self,
         )
     }
@@ -37,6 +41,7 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         return try await performRequest(
             path: "account-holder/individual",
             method: .get,
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
             type: IndividualDto.self,
         )
     }
@@ -45,6 +50,7 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         return try await performRequest(
             path: "accounts",
             method: .get,
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
             type: AccountsResponseDto.self,
         )
     }
@@ -54,6 +60,7 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
             path: "feed/account/\(accountUid)/category/\(categoryUid)",
             queryItems: [URLQueryItem(name: "changesSince", value: changesSince)],
             method: .get,
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
             type: FeedResponseDto.self,
         )
     }
@@ -66,7 +73,8 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
                 URLQueryItem(name: "maxTransactionTimestamp", value: maxDate)
             ],
             method: .get,
-            type: FeedResponseDto.self
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
+            type: FeedResponseDto.self,
         )
     }
     
@@ -74,17 +82,40 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         return try await performRequest(
             path: "accounts/\(accountUid)/balance",
             method: .get,
-            type: BalanceDto.self
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
+            type: BalanceDto.self,
         )
     }
     
-    // MARK: - Perform Request Utility
+// MARK: - Savings Goal Requests
     
-    func performRequest<T: Codable>(
+    public func fetchSavingsGoals(accountUid: String) async throws -> SavingsGoalResponseDto {
+        return try await performRequest(
+            path: "account/\(accountUid)/savings-goals",
+            method: .get,
+            parameters: nil as String?, // Explicitly tell the compiler R is a String? to satisfy the Encodable type.
+            type: SavingsGoalResponseDto.self,
+        )
+    }
+    
+    public func createSavingsGoal(accountUid: String, using request: CreateSavingsGoalRequestDto) async throws -> SavingsGoalResponseDto {
+        return try await performRequest(
+            path: "account/\(accountUid)/savings-goals",
+            method: .put,
+            parameters: request,
+            type: SavingsGoalResponseDto.self,
+        )
+    }
+    
+// MARK: - Perform Request Utility
+    
+    func performRequest<T: Codable, R: Encodable>(
         path: String,
         queryItems: [URLQueryItem]? = nil,
         additionalHeaders: [String : String]? = nil,
         method: HTTPMethod,
+        parameters: R? = nil,
+        encoder: ParameterEncoder? = nil,
         type: T.Type,
     ) async throws -> T {
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
@@ -98,10 +129,22 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         var headers: HTTPHeaders = ["Authorization": authorisationHeader]
         additionalHeaders?.forEach { key, value in headers[key] = value }
         
+        // As we are now dealing with both GET and PUT requests, we need to select
+        // the correct encoder. If none are provided, automatically select the appropriate
+        // one
+        let selectedEncoder: ParameterEncoder
+            if let providedEncoder = encoder {
+                selectedEncoder = providedEncoder
+            } else {
+                selectedEncoder = (method == .get) ? URLEncodedFormParameterEncoder.default : JSONParameterEncoder.default
+            }
+        
         return try await networkClient.request(
             url: finalUrl,
             headers: headers,
             method: method,
+            parameters: parameters,
+            encoder: selectedEncoder,
             type: type.self
         )
     }
