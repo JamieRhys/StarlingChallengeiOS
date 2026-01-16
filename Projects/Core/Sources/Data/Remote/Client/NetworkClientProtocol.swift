@@ -28,10 +28,12 @@ public protocol NetworkClientProtocol {
     ///     - type: The expected response type to be decoded.
     /// - Throws: `ApiErrors` when a network request fails.
     /// - Returns: The requested object type.
-    func request<T: Codable>(
+    func request<T: Codable, R: Encodable>(
         url: URL,
         headers: HTTPHeaders?,
         method: HTTPMethod,
+        parameters: R?,
+        encoder: ParameterEncoder,
         type: T.Type
     ) async throws -> T
 }

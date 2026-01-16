@@ -44,7 +44,7 @@ final class StarlingBankApiServiceTests: XCTestCase {
         
         stub(mockNetworkClient) { stub in
             when(
-                stub.request(url: any(), headers: any(), method: equal(to: .get), type: any())
+                stub.request(url: any(), headers: any(), method: equal(to: .get), parameters: nil as String?, encoder: any(), type: any())
             ).thenReturn(expected)
         }
         
@@ -53,6 +53,8 @@ final class StarlingBankApiServiceTests: XCTestCase {
             path: "path",
             additionalHeaders: [:],
             method: .get,
+            parameters: nil as String?,
+            encoder: URLEncodedFormParameterEncoder.default,
             type: TestDto.self
         )
         
@@ -70,6 +72,8 @@ final class StarlingBankApiServiceTests: XCTestCase {
                     url: any(),
                     headers: any(),
                     method: any(),
+                    parameters: nil as String?,
+                    encoder: any(),
                     type: any(TestDto.Type.self),
                 )
             ).thenThrow(expected)
@@ -81,6 +85,8 @@ final class StarlingBankApiServiceTests: XCTestCase {
                 path: "path",
                 additionalHeaders: [:],
                 method: .get,
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
                 type: TestDto.self,
             )
             XCTFail("Expected to fail, succeeded instead")

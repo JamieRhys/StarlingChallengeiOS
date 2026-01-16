@@ -49,7 +49,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         // Given, when
@@ -57,6 +57,8 @@ final class NetworkClientTests: XCTestCase {
             url: testUrl,
             headers: nil,
             method: .get,
+            parameters: nil as String?,
+            encoder: URLEncodedFormParameterEncoder.default,
             type: TestDto.self,
         )
         
@@ -77,7 +79,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         do {
@@ -85,7 +87,9 @@ final class NetworkClientTests: XCTestCase {
                 url: testUrl,
                 headers: nil,
                 method: .get,
-                type: TestDto.self
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
+                type: TestDto.self,
             )
             XCTFail("Expected to fail, got success")
         } catch let actual as ApiErrors {
@@ -105,7 +109,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         do {
@@ -113,7 +117,9 @@ final class NetworkClientTests: XCTestCase {
                 url: testUrl,
                 headers: nil,
                 method: .get,
-                type: TestDto.self
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
+                type: TestDto.self,
             )
             XCTFail("Expected to fail, got success")
         } catch let actual as ApiErrors {
@@ -133,7 +139,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         do {
@@ -141,7 +147,9 @@ final class NetworkClientTests: XCTestCase {
                 url: testUrl,
                 headers: nil,
                 method: .get,
-                type: TestDto.self
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
+                type: TestDto.self,
             )
             XCTFail("Expected to fail, got success")
         } catch let actual as ApiErrors {
@@ -161,7 +169,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         do {
@@ -169,7 +177,9 @@ final class NetworkClientTests: XCTestCase {
                 url: testUrl,
                 headers: nil,
                 method: .get,
-                type: TestDto.self
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
+                type: TestDto.self,
             )
             XCTFail("Expected to fail, got success")
         } catch let actual as ApiErrors {
@@ -189,7 +199,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         do {
@@ -197,7 +207,9 @@ final class NetworkClientTests: XCTestCase {
                 url: testUrl,
                 headers: nil,
                 method: .get,
-                type: TestDto.self
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
+                type: TestDto.self,
             )
             XCTFail("Expected to fail, got success")
         } catch let actual as ApiErrors {
@@ -217,7 +229,7 @@ final class NetworkClientTests: XCTestCase {
         }
         
         stub(mockSession) { stub in
-            when(stub.request(any(), method: any(), headers: any())).thenReturn(mockDataRequest)
+            when(stub.request(any(), method: any(), headers: any(), parameters: nil as String?, encoder: any())).thenReturn(mockDataRequest)
         }
         
         do {
@@ -225,7 +237,9 @@ final class NetworkClientTests: XCTestCase {
                 url: testUrl,
                 headers: nil,
                 method: .get,
-                type: TestDto.self
+                parameters: nil as String?,
+                encoder: URLEncodedFormParameterEncoder.default,
+                type: TestDto.self,
             )
             XCTFail("Expected to fail, got success")
         } catch let actual as ApiErrors {
