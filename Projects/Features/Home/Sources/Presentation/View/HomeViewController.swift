@@ -133,7 +133,7 @@ final class HomeViewController: UIViewController {
         failureAlertDismissButton = UIAlertAction(
             title: "Quit App",
             style: .default,
-            handler: { _ in self.onFailureAlertDismissedTap() }
+            handler: { _ in self.viewModel.quitAppButtonTapTrigger.accept(()) }
         )
         
         // Add the action button to the failure alert dialog
@@ -158,15 +158,5 @@ final class HomeViewController: UIViewController {
             make.top.equalTo(weekPicker.snp.bottom).offset(8)
             make.leading.trailing.bottom.equalToSuperview()
         }
-    }
-    
-// MARK: - On Tap Handlers
-    
-    private func onFailureAlertDismissedTap() {
-        // Note: No data will be written when this executes. We do not want the app
-        // to continue when the user is unable to access the data. This is fine for
-        // a demo app such as this, however, in a production app a way would need to be
-        // made in order to gracefully recover from the error.
-        exit(0)
     }
 }
