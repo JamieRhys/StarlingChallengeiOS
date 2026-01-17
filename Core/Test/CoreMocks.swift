@@ -1,4 +1,4 @@
-// MARK: - Mocks generated from file: 'Sources/Networking/Client/DataRequestProtocol.swift' at 2026-01-17 22:50:47 +0000
+// MARK: - Mocks generated from file: 'Sources/Networking/Client/DataRequestProtocol.swift' at 2026-01-17 23:00:52 +0000
 
 import Cuckoo
 import Alamofire
@@ -120,7 +120,7 @@ public class DataRequestProtocolStub:DataRequestProtocol, @unchecked Sendable {
 
 
 
-// MARK: - Mocks generated from file: 'Sources/Networking/Client/NetworkClientProtocol.swift' at 2026-01-17 22:50:47 +0000
+// MARK: - Mocks generated from file: 'Sources/Networking/Client/NetworkClientProtocol.swift' at 2026-01-17 23:00:52 +0000
 
 import Cuckoo
 import Alamofire
@@ -208,7 +208,7 @@ public class NetworkClientProtocolStub:NetworkClientProtocol, @unchecked Sendabl
 
 
 
-// MARK: - Mocks generated from file: 'Sources/Networking/Client/SessionProtocol.swift' at 2026-01-17 22:50:47 +0000
+// MARK: - Mocks generated from file: 'Sources/Networking/Client/SessionProtocol.swift' at 2026-01-17 23:00:52 +0000
 
 import Cuckoo
 import Alamofire
@@ -295,7 +295,7 @@ public class SessionProtocolStub:SessionProtocol, @unchecked Sendable {
 
 
 
-// MARK: - Mocks generated from file: 'Sources/Networking/Services/StarlingBankApiServiceProtocol.swift' at 2026-01-17 22:50:47 +0000
+// MARK: - Mocks generated from file: 'Sources/Networking/Services/StarlingBankApiServiceProtocol.swift' at 2026-01-17 23:00:52 +0000
 
 import Cuckoo
 import Foundation
@@ -627,7 +627,7 @@ public class StarlingBankApiServiceProtocolStub:StarlingBankApiServiceProtocol, 
 
 
 
-// MARK: - Mocks generated from file: 'Sources/PersistenceStore/PersistenceStoreProtocol.swift' at 2026-01-17 22:50:47 +0000
+// MARK: - Mocks generated from file: 'Sources/PersistenceStore/PersistenceStoreProtocol.swift' at 2026-01-17 23:00:52 +0000
 
 import Cuckoo
 import Foundation
