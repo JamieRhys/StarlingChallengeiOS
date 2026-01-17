@@ -12,15 +12,30 @@ import RxCocoa
 import OSLog
 
 final class HomeViewController: UIViewController {
+// MARK: - Properties
+    
     private let viewModel: HomeViewModelProtocol
     private let disposeBag: DisposeBag
     
     weak var coordinator: HomeCoordinator?
+    
+// MARK: - UI Components
 
     private let headerView = HomeHeaderView()
-    private let customerGreeting = UILabel()
     private let weekPicker = WeekPickerView()
     private let transactionList = TransactionListCollectionView()
+    
+    private var failureAlertDismissButton: UIAlertAction!
+    private let failureAlert: UIAlertController = {
+        let alert = UIAlertController(
+            title: "Oops, something went wrong",
+            message: "",
+            preferredStyle: .alert
+        )
+        return alert
+    }()
+    
+// MARK: - Initialisation
     
     required init?(coder: NSCoder) { fatalError("init?(coder:) has not been implemented.")}
     
@@ -40,6 +55,8 @@ final class HomeViewController: UIViewController {
         setupConstraints()
     }
     
+// MARK: - Setup
+    
     private func configureBindings() {
         viewModel
             .accountName
@@ -47,24 +64,28 @@ final class HomeViewController: UIViewController {
                 self?.headerView.setAccountNameText(accountName)
             })
             .disposed(by: disposeBag)
+        
         viewModel
             .customerGreeting
             .drive(onNext: { [weak self] greeting in
                 self?.headerView.setCustomerGreetingText(greeting)
             })
             .disposed(by: disposeBag)
+        
         viewModel
             .availableBalance
             .drive(onNext: { [weak self] balance in
                 self?.headerView.setAvailableBalanceText(balance)
             })
             .disposed(by: disposeBag)
+        
         viewModel
             .totalBalance
             .drive(onNext: { [weak self] balance in
                 self?.headerView.setTotalBalanceText(balance)
             })
             .disposed(by: disposeBag)
+        
         viewModel
             .tertiaryBalance
             .drive(onNext: { [weak self] balance in
@@ -90,9 +111,34 @@ final class HomeViewController: UIViewController {
                 self?.weekPicker.updateRangeText(rangeString)
             })
             .disposed(by: disposeBag)
+        
+        viewModel
+            .errorDescription
+            .drive(onNext: { [weak self] description in
+                self?.failureAlert.message = description
+            })
+            .disposed(by: disposeBag)
+        viewModel
+            .showErrorAlert
+            .drive(onNext: { [weak self] show in
+                // Unwrap self safely
+                guard let self = self else { return }
+                
+                self.present(self.failureAlert, animated: true)
+            })
+            .disposed(by: disposeBag)
     }
     
     private func setupUi() {
+        failureAlertDismissButton = UIAlertAction(
+            title: "Quit App",
+            style: .default,
+            handler: { _ in self.onFailureAlertDismissedTap() }
+        )
+        
+        // Add the action button to the failure alert dialog
+        failureAlert.addAction(failureAlertDismissButton)
+        
         view.addSubview(headerView)
         view.addSubview(weekPicker)
         view.addSubview(transactionList)
@@ -112,5 +158,15 @@ final class HomeViewController: UIViewController {
             make.top.equalTo(weekPicker.snp.bottom).offset(8)
             make.leading.trailing.bottom.equalToSuperview()
         }
+    }
+    
+// MARK: - On Tap Handlers
+    
+    private func onFailureAlertDismissedTap() {
+        // Note: No data will be written when this executes. We do not want the app
+        // to continue when the user is unable to access the data. This is fine for
+        // a demo app such as this, however, in a production app a way would need to be
+        // made in order to gracefully recover from the error.
+        exit(0)
     }
 }

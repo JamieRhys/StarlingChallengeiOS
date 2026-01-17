@@ -123,7 +123,7 @@ final class HomeRepository: HomeRepositoryProtocol {
             }
         }
         
-        if let mappedError = error as? MappingErrors {
+        if let _ = error as? MappingErrors {
             return .parsingError
         }
         
