@@ -75,3 +75,5 @@ Projects/Features/Home/Tests/GeneratedMocks.swift
 Projects/Features/Home/Tests/HomeMocks.swift
 Projects/Core/Tests/CoreMocks.swift
 Core/Test/CoreMocks.swift
+Core/Test/CoreMocks.swift
+Modules/Home/Test/HomeMocks.swift
