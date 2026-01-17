@@ -1,0 +1,10 @@
+output = "HomeMocks.swift"
+
+[modules.Home]
+testableImports = ["Home"]
+sources = [
+    "../Sources/Repository/HomeRepositoryProtocol.swift"
+]
+
+[modules.Home.options]
+protocolsOnly = true

@@ -1,8 +1,0 @@
-output = "HomeMocks.swift"
-
-[modules.Home]
-testableImports = ["Home"]
-sources = ["../Sources/**/*.swift"]
-
-[modules.Home.options]
-protocolsOnly = true
