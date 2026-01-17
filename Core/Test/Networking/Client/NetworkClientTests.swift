@@ -8,7 +8,6 @@
 import XCTest
 import Alamofire
 import Cuckoo
-import CoreTesting
 
 @testable import Core
 
