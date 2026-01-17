@@ -35,6 +35,7 @@ final class HomeViewModel {
     
     private let viewState = ViewState()
     private let topUpButtonTrigger = PublishRelay<Void>()
+    private let quitAppButtonTrigger = PublishRelay<Void>()
     
     init(
         repository: HomeRepositoryProtocol,
@@ -49,7 +50,13 @@ final class HomeViewModel {
     private func setupBindings() {
         topUpButtonTrigger
             .subscribe(onNext: { [weak self] in
-                self?.topUpButtonTap()
+                self?.onTopUpButtonTap()
+            })
+            .disposed(by: disposeBag)
+        
+        quitAppButtonTrigger
+            .subscribe(onNext: { [weak self] in
+                self?.onQuitAppButtonTap()
             })
             .disposed(by: disposeBag)
         
@@ -115,10 +122,6 @@ final class HomeViewModel {
         }
     }
     
-    private func topUpButtonTap() {
-        Logger.statistics.debug("Round Up button tapped.")
-    }
-    
     private func updateTertiaryBalance(feedItems: [FeedItem]) {
         // Calculates the round up amount (if present). Zero if not.
         let roundUpAmount = CurrencyAndAmount.roundUpAmount(feedItems: feedItems)
@@ -151,6 +154,20 @@ final class HomeViewModel {
         
         return "\(formatter.string(from: dateRange.minDate)) - \(formatter.string(from: dateRange.maxDate))"
     }
+    
+// MARK: - On Tap Handlers
+    
+    private func onTopUpButtonTap() {
+        Logger.statistics.debug("Round Up button tapped.")
+    }
+    
+    func onQuitAppButtonTap() {
+        // Note: No data will be written when this executes. We do not want the app
+        // to continue when the user is unable to access the data. This is fine for
+        // a demo app such as this, however, in a production app a way would need to be
+        // made in order to gracefully recover from the error.
+        exit(0)
+    }
 }
 
 extension HomeViewModel: HomeViewModelProtocol {
@@ -164,5 +181,6 @@ extension HomeViewModel: HomeViewModelProtocol {
     var transactionList: Driver<[TransactionItem]> { viewState.transactionList.asDriver() }
     var selectedWeekRange: Driver<String> { viewState.selectedWeekRange.asDriver() }
     var topUpButtonTapTrigger: PublishRelay<Void> { topUpButtonTrigger }
+    var quitAppButtonTapTrigger: PublishRelay<Void> { quitAppButtonTrigger }
     var dateSelectedTrigger: PublishRelay<Date> { viewState.dateSelected }
 }

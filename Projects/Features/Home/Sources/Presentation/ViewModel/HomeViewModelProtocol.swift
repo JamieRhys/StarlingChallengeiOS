@@ -20,6 +20,7 @@ protocol HomeViewModelProtocol {
     var transactionList: Driver<[TransactionItem]> { get }
     var selectedWeekRange: Driver<String> { get }
     var topUpButtonTapTrigger: PublishRelay<Void> { get }
+    var quitAppButtonTapTrigger: PublishRelay<Void> { get }
     var dateSelectedTrigger: PublishRelay<Date> { get }
 }
 
