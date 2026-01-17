@@ -1,4 +1,4 @@
-// MARK: - Mocks generated from file: 'Home/Sources/Repository/HomeRepositoryProtocol.swift' at 2026-01-17 22:50:47 +0000
+// MARK: - Mocks generated from file: 'Home/Sources/Repository/HomeRepositoryProtocol.swift' at 2026-01-17 23:16:16 +0000
 
 import Cuckoo
 import Foundation

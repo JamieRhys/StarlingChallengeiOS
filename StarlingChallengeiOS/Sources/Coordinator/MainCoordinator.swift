@@ -9,7 +9,7 @@ import UIKit
 import Core
 import OSLog
 
-// import Home
+import Home
 
 /// The root coordinator to control the overall navigation flow for the application.
 ///
@@ -61,15 +61,15 @@ final class MainCoordinator: CoordinatorProtocol {
     }
     
     private func showHomeScreen() {
-//        let child = HomeCoordinator(
-//            navController: navController,
-//            parentCoordinator: self,
-//            persistenceStore: persistenceStore,
-//            apiService: starlingApiService,
-//        )
-//        
-//        childCoordinators.append(child)
-//        child.start()
-//        Logger.viewcycle.info("Showing Home Screen.")
+        let child = HomeCoordinator(
+            navController: navController,
+            parentCoordinator: self,
+            persistenceStore: persistenceStore,
+            apiService: starlingApiService,
+        )
+        
+        childCoordinators.append(child)
+        child.start()
+        Logger.viewcycle.info("Showing Home Screen.")
     }
 }
