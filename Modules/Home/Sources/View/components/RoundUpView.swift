@@ -23,7 +23,7 @@ class RoundUpView: UIView {
         return BalanceView(
             testAccessibilityIdentifier: AccessibilityIdentifiers.balance,
             balanceSize: .small,
-            titleText: "Round Up Amount"
+            titleText: "Round Up"
         )
     }()
     
@@ -32,6 +32,8 @@ class RoundUpView: UIView {
         
         button.accessibilityIdentifier = AccessibilityIdentifiers.topUpButton
         button.setTitle("Top Up", for: .normal)
+        button.backgroundColor = .systemGreen
+        button.layer.cornerRadius = 8
 
         return button
     }()
@@ -78,6 +80,10 @@ class RoundUpView: UIView {
     private func setupConstraints() {
         stackView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
+        }
+        
+        topUpButton.snp.makeConstraints { make in
+            make.width.equalTo(80)
         }
     }
     
