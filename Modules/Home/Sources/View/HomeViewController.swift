@@ -124,7 +124,7 @@ final class HomeViewController: UIViewController {
                 // Unwrap self safely
                 guard let self = self else { return }
                 
-                self.present(self.failureAlert, animated: true)
+                if show { self.present(self.failureAlert, animated: true) }
             })
             .disposed(by: disposeBag)
     }
