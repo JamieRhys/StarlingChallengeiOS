@@ -1,0 +1,2 @@
+### Description
+The `RoundUpView` is responsible for displaying the round up amount once calculated. It also displays a `UIButton` which, when pressed will check if a Savings Goal exists and if so transfers the calculated round up amount into that space. If it does not, it will gain creation approval for the space.

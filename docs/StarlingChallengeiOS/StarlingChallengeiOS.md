@@ -41,5 +41,4 @@ This project is designed for iOS and has been created using MacOS. As such a Mac
 At Starling Bank, as part of the interview process, they "take home test" which consists of a design brief with brief instructions of what they want you to acheive. For this, challenge, they want me to implement a "Round-Up" feature using the Starling Bank API that is available to all customers and partners. The feature consists of taking all transactions in a given week and round them up to the nearest pound. As an example, they give the customer spending £4.35, £5.20 and £0.87, giving a total of £1.58. The total amount should then be transferred to the "Round-Up" saving space.
 
 ### Features
-
 [[Home Feature]]
