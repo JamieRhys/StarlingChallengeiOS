@@ -9,4 +9,8 @@ import Foundation
 
 public struct SavingsGoalResponseDto: Codable {
     public let savingsGoalList: [SavingsGoalDto]
+    
+    public init(savingsGoalList: [SavingsGoalDto]) {
+        self.savingsGoalList = savingsGoalList
+    }
 }

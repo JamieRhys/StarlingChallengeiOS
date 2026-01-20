@@ -121,7 +121,6 @@ final class HomeRepository: HomeRepositoryProtocol {
                     }
                 }()
                 
-                
                 let savingsGoalResponseDto = try await apiService.fetchSavingsGoals(accountUid: accountUid.uuidString)
                 
                 if savingsGoalResponseDto.savingsGoalList.isEmpty {
