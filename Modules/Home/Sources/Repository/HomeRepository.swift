@@ -100,6 +100,10 @@ final class HomeRepository: HomeRepositoryProtocol {
         }
     }
     
+    public func fetchSavingsGoal() async throws -> SavingsGoal {
+        
+    }
+    
 // MARK: - Helper functions
     
     private func mapToRepositoryErrors(_ error: Error) -> RepositoryErrors {

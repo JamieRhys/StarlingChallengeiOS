@@ -148,6 +148,21 @@ final class AccountMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
         let expectedFeed = try feedResponseDto.feedItems.map { item in
             return try FeedItemMapper.toDomain(from: item)
         }
@@ -163,6 +178,7 @@ final class AccountMapperTests: XCTestCase {
             name: accountDto.name,
             feed: expectedFeed,
             balance: expectedBalance,
+            savingsGoal: try SavingsGoalMapper.toDomain(from: savingsGoalDto),
         )
         
         // When
@@ -170,6 +186,7 @@ final class AccountMapperTests: XCTestCase {
             accountDto: accountDto,
             feedResponseDto: feedResponseDto,
             balanceDto: balanceDto,
+            savingsGoalDto: savingsGoalDto,
         )
         
         // Then and Verify
@@ -220,6 +237,21 @@ final class AccountMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
         let expected = MappingErrors.invalidUUIDFormat
         
         // When, Then and Verify
@@ -228,6 +260,7 @@ final class AccountMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
                 balanceDto: balanceDto,
+                savingsGoalDto: savingsGoalDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -278,6 +311,21 @@ final class AccountMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
         let expected = MappingErrors.invalidEnumType
         
         // When, Then and Verify
@@ -286,6 +334,7 @@ final class AccountMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
                 balanceDto: balanceDto,
+                savingsGoalDto: savingsGoalDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -337,6 +386,21 @@ final class AccountMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
         let expected = MappingErrors.invalidUUIDFormat
         
         // When, Then and Verify
@@ -345,6 +409,7 @@ final class AccountMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
                 balanceDto: balanceDto,
+                savingsGoalDto: savingsGoalDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -395,6 +460,21 @@ final class AccountMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
         let expected = MappingErrors.invalidEnumType
         
         // When, Then and Verify
@@ -403,6 +483,7 @@ final class AccountMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
                 balanceDto: balanceDto,
+                savingsGoalDto: savingsGoalDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -454,6 +535,21 @@ final class AccountMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
         let expected = MappingErrors.invalidDateFormat
         
         // When, Then and Verify
@@ -462,12 +558,96 @@ final class AccountMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: feedResponseDto,
                 balanceDto: balanceDto,
+                savingsGoalDto: savingsGoalDto,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
         }
-        
     }
+    
+    func test_DTOtoDomain_givenNilSavingsGoalDto_whenMapping_thenSavingsGoalIsNil() throws {
+        // Setup
+        let accountDto = AccountDto(
+            accountUid: UUID().uuidString,
+            accountType: AccountType.PRIMARY.toString(),
+            defaultCategory: UUID().uuidString,
+            currency: CurrencyType.GBP.toString(),
+            createdAt: dateFormatter.string(from: date),
+            name: "Personal"
+        )
+        
+        let feedResponseDto = FeedResponseDto(feedItems: [])
+        
+        let balanceDto = BalanceDto(
+            clearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            effectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            pendingTransactions: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            acceptedOverdraft: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            amount: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalClearedBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalEffectiveBalance: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            )
+        )
+        
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString(),
+        )
+        
+        let expected = Account(
+            accountUid: UUID(uuidString: accountDto.accountUid)!,
+            accountType: AccountType.from(string: accountDto.accountType)!,
+            defaultCategory: UUID(uuidString: accountDto.defaultCategory)!,
+            currency: CurrencyType.from(string: accountDto.currency)!,
+            createdAt: dateFormatter.date(from: accountDto.createdAt)!,
+            name: accountDto.name,
+            feed: [],
+            balance: try BalanceMapper.toDomain(from: balanceDto),
+            savingsGoal: try SavingsGoalMapper.toDomain(from: savingsGoalDto),
+        )
+        
+        // When
+        let actual = try AccountMapper.toDomain(
+            accountDto: accountDto,
+            feedResponseDto: feedResponseDto,
+            balanceDto: balanceDto,
+            savingsGoalDto: savingsGoalDto
+        )
+        
+        // Then and verify
+        XCTAssertEqual(actual, expected)
+    }
+    
     // Persistence Store Object to Domain Object
 
     
@@ -494,7 +674,36 @@ final class AccountMapperTests: XCTestCase {
                     currency: CurrencyType.GBP.rawValue,
                     minorUnits: 400
                 )
+            ),
+            savingsGoal: RealmSavingsGoal(
+                uuid: UUID(),
+                name: "Test Savings Goal",
+                target: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                totalSaved: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                savedPercentage: 50,
+                state: StateType.ACTIVE.rawValue,
             )
+        )
+        
+        let savingsGoal = RealmSavingsGoal(
+            uuid: pso.savingsGoal!.uuid,
+            name: "Test Savings Goal",
+            target: RealmCurrencyAndAmount(
+                currency: CurrencyType.GBP.rawValue,
+                minorUnits: 400
+            ),
+            totalSaved: RealmCurrencyAndAmount(
+                currency: CurrencyType.GBP.rawValue,
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.rawValue,
         )
         
         let expected = Account(
@@ -505,19 +714,14 @@ final class AccountMapperTests: XCTestCase {
             createdAt: pso.createdAt,
             name: pso.name,
             feed: [],
-            balance: try BalanceMapper.toDomain(from: pso.balance!)
+            balance: try BalanceMapper.toDomain(from: pso.balance!),
+            savingsGoal: try SavingsGoalMapper.toDomain(from: savingsGoal),
         )
         
         // When
         let actual = try AccountMapper.toDomain(from: pso)
         
-        XCTAssertEqual(actual.accountUid, expected.accountUid)
-        XCTAssertEqual(actual.accountType, expected.accountType)
-        XCTAssertEqual(actual.defaultCategory, expected.defaultCategory)
-        XCTAssertEqual(actual.currency, expected.currency)
-        XCTAssertEqual(actual.createdAt, expected.createdAt)
-        XCTAssertEqual(actual.name, expected.name)
-        XCTAssertEqual(actual.currentlySelected, expected.currentlySelected)
+        XCTAssertEqual(actual, expected)
     }
     
     func test_PersistenceStoreToDomain_givenMalformedAccountType_whenMapping_thenInvalidEnumTypeMappingErrorThrown() throws {
@@ -543,6 +747,20 @@ final class AccountMapperTests: XCTestCase {
                     currency: CurrencyType.GBP.rawValue,
                     minorUnits: 400
                 )
+            ),
+            savingsGoal: RealmSavingsGoal(
+                uuid: UUID(),
+                name: "Test Savings Goal",
+                target: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                totalSaved: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                savedPercentage: 50,
+                state: StateType.ACTIVE.rawValue,
             )
         )
         
@@ -577,6 +795,20 @@ final class AccountMapperTests: XCTestCase {
                     currency: CurrencyType.GBP.rawValue,
                     minorUnits: 400
                 )
+            ),
+            savingsGoal: RealmSavingsGoal(
+                uuid: UUID(),
+                name: "Test Savings Goal",
+                target: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                totalSaved: RealmCurrencyAndAmount(
+                    currency: CurrencyType.GBP.rawValue,
+                    minorUnits: 400
+                ),
+                savedPercentage: 50,
+                state: StateType.ACTIVE.rawValue,
             )
         )
         

@@ -17,6 +17,7 @@ public struct Account: Equatable {
     public let currentlySelected: Bool
     public let feed: [FeedItem]
     public let balance: Balance
+    public let savingsGoal: SavingsGoal?
     
     public init(
         accountUid: UUID,
@@ -28,6 +29,7 @@ public struct Account: Equatable {
         currentlySelected: Bool = false,
         feed: [FeedItem],
         balance: Balance,
+        savingsGoal: SavingsGoal?
     ) {
         self.accountUid = accountUid
         self.accountType = accountType
@@ -38,6 +40,7 @@ public struct Account: Equatable {
         self.currentlySelected = currentlySelected
         self.feed = feed
         self.balance = balance
+        self.savingsGoal = savingsGoal
     }
     
     public static func ==(lhs: Account, rhs: Account) -> Bool {
@@ -49,6 +52,7 @@ public struct Account: Equatable {
         lhs.name == rhs.name &&
         lhs.currentlySelected == rhs.currentlySelected &&
         lhs.feed == rhs.feed &&
-        lhs.balance == rhs.balance
+        lhs.balance == rhs.balance &&
+        lhs.savingsGoal == rhs.savingsGoal
     }
 }
