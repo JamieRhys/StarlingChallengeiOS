@@ -13,6 +13,10 @@ import Foundation
 /// a more user friendly manner by providing a `failureReason` as well as a `recoverySuggestion`.
 /// These will help the user fix any issues the app may be having.
 public enum RepositoryErrors: LocalizedError {
+    /// Normally caused when the server is unable to process the request due to it being invalid, corrupt
+    /// or malformed.
+    case badRequestError
+    
     /// Normally caused when the device does not have access to the internet, or the API is unable to make a
     /// request to its server.
     case connectionError
@@ -32,6 +36,8 @@ public enum RepositoryErrors: LocalizedError {
     /// The description of the error and how it could be fixed.
     public var errorDescription: String? {
         switch self {
+            case .badRequestError:
+                return "The request was invalid, corrupt or malformed. Please check and try again."
             case .connectionError:
                 return "Connection lost. Please check or try again later."
             case .invalidAccessTokenError:
