@@ -159,6 +159,26 @@ final class HomeViewModel {
     
     private func onTopUpButtonTap() {
         Logger.statistics.debug("Round Up button tapped.")
+        
+        Task {
+            do {
+                let savingsGoal = try await repository.fetchSavingsGoal()
+                
+                Logger.statistics.debug("Goal found: \(savingsGoal.name)")
+                
+                // TODO: Request if user is sure they want to send the funds to the space.
+            } catch let error as RepositoryErrors {
+                switch error {
+                    case .missingAccountInformationError:
+                        Logger.statistics.debug("Goal non-existant, needs to be created")
+                        
+                        // TODO: Request authorisation to create a new space.
+                    default:
+                        Logger.statistics.error("Error caught: \(error.localizedDescription)")
+                }
+                
+            }
+        }
     }
     
     func onQuitAppButtonTap() {
