@@ -21,6 +21,7 @@ final class HomeViewModel {
     private let disposeBag: DisposeBag!
     
     private struct ViewState {
+        let showCreateGoalAlert = BehaviorRelay<Bool>(value: false)
         let showErrorAlert = BehaviorRelay<Bool>(value: false)
         let errorDescription = BehaviorRelay<String?>(value: nil)
         let accountName = BehaviorRelay<String>(value: "Loading...")
@@ -36,6 +37,7 @@ final class HomeViewModel {
     private let viewState = ViewState()
     private let topUpButtonTrigger = PublishRelay<Void>()
     private let quitAppButtonTrigger = PublishRelay<Void>()
+    private let createNewGoalButtonTrigger = PublishRelay<Void>()
     
     init(
         repository: HomeRepositoryProtocol,
@@ -57,6 +59,12 @@ final class HomeViewModel {
         quitAppButtonTrigger
             .subscribe(onNext: { [weak self] in
                 self?.onQuitAppButtonTap()
+            })
+            .disposed(by: disposeBag)
+        
+        createNewGoalButtonTrigger
+            .subscribe(onNext: { [weak self] in
+                self?.onCreateNewGoalButtonTap()
             })
             .disposed(by: disposeBag)
         
@@ -172,7 +180,8 @@ final class HomeViewModel {
                     case .missingAccountInformationError:
                         Logger.statistics.debug("Goal non-existant, needs to be created")
                         
-                        // TODO: Request authorisation to create a new space.
+                        // Request authorisation to create a new space.
+                        viewState.showCreateGoalAlert.accept(true)
                     default:
                         Logger.statistics.error("Error caught: \(error.localizedDescription)")
                 }
@@ -188,10 +197,16 @@ final class HomeViewModel {
         // made in order to gracefully recover from the error.
         exit(0)
     }
+    
+    private func onCreateNewGoalButtonTap() {
+        Logger.statistics.debug("Create new goal button tapped")
+    }
 }
 
 extension HomeViewModel: HomeViewModelProtocol {
+    var showCreateGoalAlert: Driver<Bool> { viewState.showCreateGoalAlert.asDriver() }
     var showErrorAlert: Driver<Bool> { viewState.showErrorAlert.asDriver() }
+    
     var errorDescription: Driver<String?> { viewState.errorDescription.asDriver() }
     var accountName: Driver<String> { viewState.accountName.asDriver() }
     var customerGreeting: Driver<String> { viewState.customerGreeting.asDriver() }
@@ -200,7 +215,9 @@ extension HomeViewModel: HomeViewModelProtocol {
     var tertiaryBalance: Driver<TertiaryBalanceType> { viewState.tertiaryBalance.asDriver() }
     var transactionList: Driver<[TransactionItem]> { viewState.transactionList.asDriver() }
     var selectedWeekRange: Driver<String> { viewState.selectedWeekRange.asDriver() }
+    
     var topUpButtonTapTrigger: PublishRelay<Void> { topUpButtonTrigger }
     var quitAppButtonTapTrigger: PublishRelay<Void> { quitAppButtonTrigger }
+    var createNewGoalButtonTapTrigger: PublishRelay<Void> { createNewGoalButtonTrigger }
     var dateSelectedTrigger: PublishRelay<Date> { viewState.dateSelected }
 }

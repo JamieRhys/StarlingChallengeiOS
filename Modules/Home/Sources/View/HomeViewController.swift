@@ -34,6 +34,16 @@ final class HomeViewController: UIViewController {
         )
         return alert
     }()
+    private var createNewGoalAlertDismissButton: UIAlertAction!
+    private var createNewGoalAlertYesButton: UIAlertAction!
+    private let createNewGoalAlert: UIAlertController = {
+        let alert = UIAlertController(
+            title: "No saving goal found",
+            message: "Would you like to create a new goal?",
+            preferredStyle: .alert
+        )
+        return alert
+    }()
     
 // MARK: - Initialisation
     
@@ -56,6 +66,58 @@ final class HomeViewController: UIViewController {
     }
     
 // MARK: - Setup
+    
+    private func setupUi() {
+        view.addSubview(headerView)
+        view.addSubview(weekPicker)
+        view.addSubview(transactionList)
+        
+        setupAlerts()
+    }
+    
+    private func setupConstraints() {
+        headerView.snp.makeConstraints { make in
+            make.top.equalTo(view.snp.top).offset(50)
+            make.leading.trailing.equalToSuperview()
+        }
+        
+        weekPicker.snp.makeConstraints { make in
+            make.top.equalTo(headerView.snp.bottom)
+        }
+        
+        transactionList.snp.makeConstraints { make in
+            make.top.equalTo(weekPicker.snp.bottom).offset(8)
+            make.leading.trailing.bottom.equalToSuperview()
+        }
+    }
+    
+    private func setupAlerts() {
+        createNewGoalAlertDismissButton = UIAlertAction(
+            title: "No",
+            style: .cancel,
+            handler: { _ in self.createNewGoalAlert.dismiss(animated: true) }
+        )
+        createNewGoalAlertYesButton = UIAlertAction(
+            title: "Yes",
+            style: .default,
+            handler: { _ in self.viewModel.createNewGoalButtonTapTrigger.accept(()) }
+        )
+        
+        // Add the above actions buttons to the create new goal alert dialog
+        createNewGoalAlert.addAction(createNewGoalAlertDismissButton)
+        createNewGoalAlert.addAction(createNewGoalAlertYesButton)
+        
+        failureAlertDismissButton = UIAlertAction(
+            title: "Quit App",
+            style: .default,
+            handler: { _ in self.viewModel.quitAppButtonTapTrigger.accept(()) }
+        )
+        
+        // Add the action button to the failure alert dialog
+        failureAlert.addAction(failureAlertDismissButton)
+    }
+    
+// MARK: - Binding Configuration
     
     private func configureBindings() {
         viewModel
@@ -118,6 +180,11 @@ final class HomeViewController: UIViewController {
                 self?.failureAlert.message = description
             })
             .disposed(by: disposeBag)
+        
+        configureAlertBindings()
+    }
+    
+    private func configureAlertBindings() {
         viewModel
             .showErrorAlert
             .drive(onNext: { [weak self] show in
@@ -127,36 +194,15 @@ final class HomeViewController: UIViewController {
                 if show { self.present(self.failureAlert, animated: true) }
             })
             .disposed(by: disposeBag)
-    }
-    
-    private func setupUi() {
-        failureAlertDismissButton = UIAlertAction(
-            title: "Quit App",
-            style: .default,
-            handler: { _ in self.viewModel.quitAppButtonTapTrigger.accept(()) }
-        )
         
-        // Add the action button to the failure alert dialog
-        failureAlert.addAction(failureAlertDismissButton)
-        
-        view.addSubview(headerView)
-        view.addSubview(weekPicker)
-        view.addSubview(transactionList)
-    }
-    
-    private func setupConstraints() {
-        headerView.snp.makeConstraints { make in
-            make.top.equalTo(view.snp.top).offset(50)
-            make.leading.trailing.equalToSuperview()
-        }
-        
-        weekPicker.snp.makeConstraints { make in
-            make.top.equalTo(headerView.snp.bottom)
-        }
-        
-        transactionList.snp.makeConstraints { make in
-            make.top.equalTo(weekPicker.snp.bottom).offset(8)
-            make.leading.trailing.bottom.equalToSuperview()
-        }
+        viewModel
+            .showCreateGoalAlert
+            .drive(onNext: { [weak self] show in
+                // Unwrap self safely
+                guard let self = self else { return }
+                
+                if show { self.present(self.createNewGoalAlert, animated: true) }
+            })
+            .disposed(by: disposeBag)
     }
 }
