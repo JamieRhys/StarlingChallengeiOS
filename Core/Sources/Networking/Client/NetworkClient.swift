@@ -46,6 +46,11 @@ public class NetworkClient: NetworkClientProtocol {
     private func mapToApiError(_ error: Error) -> ApiErrors {
         if let afError = error as? AFError, let code = afError.responseCode {
             switch code {
+                case 400:
+                    // Usually caused when the server is unable to find a resource due to an
+                    // invalid, corrupt or malformed request.
+                    // Checking the request is correct is the best course of action here.
+                    Logger.statistics.error("Bad request to server. Check request is correct.")
                 case 401:
                     // Usually caused by the access token expiring prior to making the
                     // request. A refresh of the token and then a retry is normally the
@@ -53,7 +58,7 @@ public class NetworkClient: NetworkClientProtocol {
                     Logger.statistics.error("Unauthorised error received from API. Check access token is valid.")
                     return ApiErrors.unauthorised
                 case 403:
-                    // Usually caused when trying to access an something that we don't have
+                    // Usually caused when trying to access something that we don't have
                     // access rights to.
                     Logger.statistics.error("Forbidden error received from API. Check access rights to the information being requested.")
                     return ApiErrors.forbidden

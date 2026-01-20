@@ -11,6 +11,9 @@ import Foundation
 ///
 /// This is used to produce a format better understood by the application.
 public enum ApiErrors: Error, Equatable {
+    /// Status code 400
+    case badRequest
+    
     /// Status code 401
     case unauthorised
     
@@ -36,6 +39,8 @@ public enum ApiErrors: Error, Equatable {
     
     public static func == (lhs: ApiErrors, rhs: ApiErrors) -> Bool {
         switch (lhs, rhs) {
+        case (.badRequest, .badRequest):
+            return true
         case (.unauthorised, .unauthorised):
             return true
         case (.forbidden, .forbidden):

@@ -41,8 +41,8 @@ final class HomeRepository: HomeRepositoryProtocol {
                 }
                 let feedResponseDto = try await apiService.fetchSettledTransactionsBetween(
                     accountUid: accountDto.accountUid,
-                    minDate: isoDateFormatter.string(from: calendar.date(byAdding: .day, value: 0, to: date) ?? date),
-                    maxDate: isoDateFormatter.string(from: calendar.date(byAdding: .day, value: -7, to: date) ?? date)
+                    minDate: isoDateFormatter.string(from: calendar.date(byAdding: .day, value: -7, to: date) ?? date),
+                    maxDate: isoDateFormatter.string(from: calendar.date(byAdding: .day, value: 0, to: date) ?? date)
                 )
                 let balanceDto = try await apiService.fetchBalance(accountUid: accountDto.accountUid)
                 
@@ -51,7 +51,8 @@ final class HomeRepository: HomeRepositoryProtocol {
                     individualDto: individualDto,
                     accountDto: accountDto,
                     feedResponseDto: feedResponseDto,
-                    balanceDto: balanceDto
+                    balanceDto: balanceDto,
+                    savingsGoalDto: nil,
                 )
                 
                 // Once fetched and mapped to our Domain model, also map it to a persistence object and save it
@@ -100,9 +101,9 @@ final class HomeRepository: HomeRepositoryProtocol {
         }
     }
     
-    public func fetchSavingsGoal() async throws -> SavingsGoal {
-        
-    }
+//    public func fetchSavingsGoal() async throws -> SavingsGoal {
+//        
+//    }
     
 // MARK: - Helper functions
     
@@ -118,6 +119,8 @@ final class HomeRepository: HomeRepositoryProtocol {
         
         if let mappedError = error as? ApiErrors {
             switch mappedError {
+                case .badRequest:
+                    return .badRequestError
                 case .unauthorised, .forbidden:
                     return .invalidAccessTokenError
                 case .notFound, .tooManyRequests:
