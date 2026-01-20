@@ -63,6 +63,20 @@ final class PersistenceStoreTests: XCTestCase {
                         currency: CurrencyType.GBP.rawValue,
                         minorUnits: 400
                     )
+                ),
+                savingsGoal: RealmSavingsGoal(
+                    uuid: UUID(),
+                    name: "Test Savings Goal",
+                    target: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    totalSaved: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    savedPercentage: 50,
+                    state: StateType.ACTIVE.rawValue
                 )
             )
         )
@@ -107,6 +121,20 @@ final class PersistenceStoreTests: XCTestCase {
                         currency: CurrencyType.GBP.rawValue,
                         minorUnits: 400
                     )
+                ),
+                savingsGoal: RealmSavingsGoal(
+                    uuid: UUID(),
+                    name: "Test Savings Goal",
+                    target: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    totalSaved: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    savedPercentage: 50,
+                    state: StateType.ACTIVE.rawValue
                 )
             )
         ))

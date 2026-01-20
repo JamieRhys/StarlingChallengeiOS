@@ -28,6 +28,7 @@ public struct AccountHolderMapper {
         accountDto: AccountDto,
         feedResponseDto: FeedResponseDto,
         balanceDto: BalanceDto,
+        savingsGoalDto: SavingsGoalDto?,
     ) throws -> AccountHolder {
         // Attempt to format the date of birth string into a valid date.
         dateFormatter.dateFormat = "yyyy-MM-dd"
@@ -57,7 +58,8 @@ public struct AccountHolderMapper {
         guard let account = try? AccountMapper.toDomain(
             accountDto: accountDto,
             feedResponseDto: feedResponseDto,
-            balanceDto: balanceDto
+            balanceDto: balanceDto,
+            savingsGoalDto: savingsGoalDto,
         ) else {
             Logger.statistics.error("Failed to convert Account: \(accountDto)")
             throw MappingErrors.invalidEmbeddedObject

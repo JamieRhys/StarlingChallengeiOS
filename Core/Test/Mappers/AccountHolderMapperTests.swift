@@ -86,6 +86,21 @@ final class AccountHolderMapperTests: XCTestCase {
             )
         )
         
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString()
+        )
+        
         let expectedAccount = Account(
             accountUid: UUID(uuidString: accountDto.accountUid)!,
             accountType: AccountType.from(string: accountDto.accountType)!,
@@ -107,7 +122,8 @@ final class AccountHolderMapperTests: XCTestCase {
                     currency: CurrencyType.from(string: balanceDto.pendingTransactions.currency)!,
                     minorUnits: balanceDto.pendingTransactions.minorUnits,
                 )
-            )
+            ),
+            savingsGoal: try SavingsGoalMapper.toDomain(from: savingsGoalDto)
         )
         
         let expected = AccountHolder(
@@ -128,6 +144,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 name: expectedAccount.name,
                 feed: expectedAccount.feed,
                 balance: expectedAccount.balance,
+                savingsGoal: expectedAccount.savingsGoal,
             )
         )
         
@@ -138,6 +155,7 @@ final class AccountHolderMapperTests: XCTestCase {
             accountDto: accountDto,
             feedResponseDto: FeedResponseDto(feedItems: []),
             balanceDto: balanceDto,
+            savingsGoalDto: savingsGoalDto,
         )
         
         XCTAssertEqual(actual.uuid, expected.uuid)
@@ -219,6 +237,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -291,6 +310,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -365,6 +385,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -437,6 +458,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -511,6 +533,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -583,6 +606,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -657,6 +681,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -731,6 +756,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -805,6 +831,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -879,6 +906,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -953,6 +981,7 @@ final class AccountHolderMapperTests: XCTestCase {
                 accountDto: accountDto,
                 feedResponseDto: FeedResponseDto(feedItems: []),
                 balanceDto: balanceDto,
+                savingsGoalDto: nil,
             )
         ) { actual in
             XCTAssertEqual(actual as? MappingErrors, expected)
@@ -996,6 +1025,20 @@ final class AccountHolderMapperTests: XCTestCase {
                         minorUnits: 400
                     )
                 ),
+                savingsGoal: RealmSavingsGoal(
+                    uuid: UUID(),
+                    name: "Test Savings Goal",
+                    target: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    totalSaved: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    savedPercentage: 50,
+                    state: StateType.ACTIVE.rawValue
+                )
             ),
         )
         
@@ -1016,7 +1059,8 @@ final class AccountHolderMapperTests: XCTestCase {
                 createdAt: pso.account!.createdAt,
                 name: pso.account!.name,
                 feed: [],
-                balance: try BalanceMapper.toDomain(from: pso.account!.balance!)
+                balance: try BalanceMapper.toDomain(from: pso.account!.balance!),
+                savingsGoal: try SavingsGoalMapper.toDomain(from: pso.account!.savingsGoal!)
             ),
         )
         
@@ -1068,6 +1112,7 @@ final class AccountHolderMapperTests: XCTestCase {
                         minorUnits: 400
                     )
                 ),
+                savingsGoal: nil,
             ),
         )
         
@@ -1112,6 +1157,7 @@ final class AccountHolderMapperTests: XCTestCase {
                         minorUnits: 400
                     )
                 ),
+                savingsGoal: nil,
             ),
         )
         
@@ -1159,6 +1205,7 @@ final class AccountHolderMapperTests: XCTestCase {
                         minorUnits: 400
                     )
                 ),
+                savingsGoal: nil,
             )
         )
         

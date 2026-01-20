@@ -24,6 +24,7 @@ public struct AccountMapper {
         accountDto: AccountDto,
         feedResponseDto: FeedResponseDto,
         balanceDto: BalanceDto,
+        savingsGoalDto: SavingsGoalDto?,
     ) throws -> Account {
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         
@@ -69,6 +70,14 @@ public struct AccountMapper {
         
         let balances = try BalanceMapper.toDomain(from: balanceDto)
         
+        let savingsGoal: SavingsGoal? = try {
+            if let dto = savingsGoalDto {
+                return try SavingsGoalMapper.toDomain(from: dto)
+            } else {
+                return nil
+            }
+        }()
+        
         return Account(
             accountUid: accountUid,
             accountType: accountType,
@@ -78,6 +87,7 @@ public struct AccountMapper {
             name: accountDto.name,
             feed: feedItems,
             balance: balances,
+            savingsGoal: savingsGoal,
         )
     }
     
@@ -115,6 +125,14 @@ public struct AccountMapper {
             }
         }()
         
+        let savingsGoal: SavingsGoal? = try {
+            if let poSavingsGoal = object.savingsGoal {
+                return try SavingsGoalMapper.toDomain(from: poSavingsGoal)
+            } else {
+                return nil
+            }
+        }()
+        
         return Account(
             accountUid: object.uuid,
             accountType: accountType,
@@ -123,7 +141,8 @@ public struct AccountMapper {
             createdAt: object.createdAt,
             name: object.name,
             feed: feedItems,
-            balance: balance
+            balance: balance,
+            savingsGoal: savingsGoal,
         )
     }
     
@@ -153,10 +172,18 @@ public struct AccountMapper {
     /// - Parameter from: The domain model object to be converted
     /// - Returns: A validated `PersistenceStore` model object.
     public static func toPersistence(from object: Account) throws -> RealmAccount {
-        var feed = List<RealmFeedItem>()
+        let feed = List<RealmFeedItem>()
         for feedItem in object.feed {
             feed.append(try FeedItemMapper.toPersistenceStore(from: feedItem))
         }
+        
+        let savingsGoal: RealmSavingsGoal? = try {
+            if let domain = object.savingsGoal {
+                return try SavingsGoalMapper.toPersistenceStore(from: domain)
+            } else {
+                return nil
+            }
+        }()
         
         return RealmAccount(
             uuid: object.accountUid,
@@ -166,7 +193,8 @@ public struct AccountMapper {
             createdAt: object.createdAt,
             name: object.name,
             feed: feed,
-            balance: BalanceMapper.toPersistence(from: object.balance)
+            balance: BalanceMapper.toPersistence(from: object.balance),
+            savingsGoal: savingsGoal,
         )
     }
 }
