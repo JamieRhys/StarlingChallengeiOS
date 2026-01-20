@@ -101,9 +101,55 @@ final class HomeRepository: HomeRepositoryProtocol {
         }
     }
     
-//    public func fetchSavingsGoal() async throws -> SavingsGoal {
-//        
-//    }
+    public func fetchSavingsGoal() async throws -> SavingsGoal {
+        do {
+            // Check in the database to see if there is already a savings goal saved.
+            let dbResult = try persistenceStore.fetch(RealmSavingsGoal.self, filter: nil)
+            
+            if dbResult.isEmpty {
+                // If the result is empty, attempt to query the API to see if there anything
+                // created.
+                let psoAccountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil)
+                
+                let accountUid = try {
+                    if let psoAccountHolder = psoAccountHolder.first {
+                        let accountHolder = try AccountHolderMapper.toDomain(object: psoAccountHolder)
+                        
+                        return accountHolder.account.accountUid
+                    } else {
+                        throw RepositoryErrors.missingAccountInformationError
+                    }
+                }()
+                
+                let savingsGoalResponseDto = try await apiService.fetchSavingsGoals(accountUid: accountUid.uuidString)
+                
+                if savingsGoalResponseDto.savingsGoalList.isEmpty {
+                    // Throw missing account information error to let the caller know that a savings space needs to be
+                    // created.
+                    throw RepositoryErrors.missingAccountInformationError
+                } else {
+                    return try {
+                        if let dto = savingsGoalResponseDto.savingsGoalList.first {
+                            Logger.statistics.info("Account UUID: \(accountUid.uuidString), Savings Goal UUID: \(dto.savingsGoalUid)")
+                            
+                            return try SavingsGoalMapper.toDomain(from: dto)
+                        } else {
+                            throw RepositoryErrors.parsingError
+                        }
+                    }()
+                }
+            } else {
+                // Check if we have a valid first result
+                guard let object = dbResult.first else {
+                    throw RepositoryErrors.missingAccountInformationError
+                }
+                
+                return try SavingsGoalMapper.toDomain(from: object)
+            }
+        } catch let error {
+            throw mapToRepositoryErrors(error)
+        }
+    }
     
 // MARK: - Helper functions
     
@@ -128,6 +174,10 @@ final class HomeRepository: HomeRepositoryProtocol {
                 case .internalServerError, .invalidUrl, .networkError, .unknownStatusCode:
                     return .internalError
             }
+        }
+        
+        if let mappedError = error as? RepositoryErrors {
+            return mappedError
         }
         
         if let _ = error as? MappingErrors {
