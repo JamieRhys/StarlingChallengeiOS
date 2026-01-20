@@ -1,0 +1,345 @@
+//
+//  HomeViewModelTests.swift
+//  HomeTests
+//
+//  Created by Jamie-Rhys Edwards on 20/01/2026.
+//
+
+import XCTest
+import Cuckoo
+import RxCocoa
+import RxSwift
+import Core
+@testable import Home
+
+final class HomeViewModelTests: XCTestCase {
+// MARK: - Setup and Teardown
+    
+    private var sut: HomeViewModel!
+    private var mockRepository: MockHomeRepositoryProtocol!
+    private var disposeBag: DisposeBag!
+    private var dateFormatter: DateFormatter!
+    private var isoDateFormatter: ISO8601DateFormatter!
+    
+    override func setUp() {
+        super.setUp()
+        disposeBag = DisposeBag()
+        mockRepository = MockHomeRepositoryProtocol()
+        dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        isoDateFormatter = ISO8601DateFormatter()
+        isoDateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    }
+    
+// MARK: - Initialisation Tests
+    
+    @MainActor
+    func test_givenRepository_whenInitialising_thenCorrectObservablesAreCreated() async throws {
+        // Setup
+        let accountHolder = AccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL,
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                name: "Personal",
+                feed: [],
+                balance: Balance(
+                    clearedBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 600
+                    ),
+                    pendingTransactions: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 800
+                    )
+                ),
+                savingsGoal: nil
+            )
+        )
+        
+        let expectedGreeting = "Hello \(accountHolder.firstName)"
+        let expectedAccountName = accountHolder.account.name
+        let expectedAvailableBalance = accountHolder.account.balance.effectiveBalance.formattedBalance
+        let expectedTotalBalance = accountHolder.account.balance.clearedBalance.formattedBalance
+        let expectedPendingTransactions: TertiaryBalanceType = .pending(accountHolder.account.balance.pendingTransactions.formattedBalance)
+        
+        stub(mockRepository) { stub in
+            when(stub.fetchAccountHolder()).then { _ in
+                return accountHolder
+            }
+        }
+        
+        // When
+        sut = HomeViewModel(repository: mockRepository)
+        
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
+        
+        // Then and verify
+        sut.customerGreeting
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expectedGreeting)
+            })
+            .disposed(by: disposeBag)
+        sut.accountName
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expectedAccountName)
+            })
+            .disposed(by: disposeBag)
+        sut.availableBalance
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expectedAvailableBalance)
+            })
+            .disposed(by: disposeBag)
+        sut.totalBalance
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expectedTotalBalance)
+            })
+            .disposed(by: disposeBag)
+        sut.tertiaryBalance
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expectedPendingTransactions)
+            })
+            .disposed(by: disposeBag)
+    }
+    
+    @MainActor
+    func test_givenTransactionList_whenInitialising_thenTertiaryBalanceCorrectlySet() async throws {
+        // Setup
+        let accountHolder = AccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL,
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                name: "Personal",
+                feed: [
+                    FeedItem(
+                        feedItemUid: UUID(),
+                        categoryUid: UUID(),
+                        amount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        sourceAmount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        direction: DirectionType.OUT,
+                        updatedAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        transactionTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        settlementTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        retryAllocationUntilTime: nil,
+                        source: SourceType.MASTER_CARD,
+                        sourceSubType: nil,
+                        status: StatusType.SETTLED,
+                        transactingApplicationUserUid: nil,
+                        counterPartyType: CounterPartyType.CUSTOMER,
+                        counterPartyName: "Sainsbury's Croydon",
+                        counterPartySubEntityUid: nil,
+                        counterPartySubEntityName: nil,
+                        counterPartySubEntityIdentifier: nil,
+                        counterPartySubEntitySubIdentifier: nil,
+                        exchangeRate: nil,
+                        totalFees: nil,
+                        totalFeeAmount: nil,
+                        reference: "Test reference",
+                        country: CountryType.GB,
+                        spendingCategory: SpendingCategoryType.OTHER,
+                        userNote: nil,
+                        roundUp: nil,
+                        hasAttachment: false,
+                        hasReceipt: false,
+                        batchPaymentDetails: nil
+                    )
+                ],
+                balance: Balance(
+                    clearedBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 600
+                    ),
+                    pendingTransactions: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 800
+                    )
+                ),
+                savingsGoal: nil
+            )
+        )
+        
+        let expected: TertiaryBalanceType = .roundUp("£0.50")
+        
+        stub(mockRepository) { stub in
+            when(stub.fetchAccountHolder()).then { _ in
+                return accountHolder
+            }
+        }
+        
+        // When
+        sut = HomeViewModel(repository: mockRepository)
+        
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
+        
+        // Then and verify
+        sut.tertiaryBalance
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expected)
+            })
+            .disposed(by: disposeBag)
+    }
+    
+    @MainActor
+    func test_givenRepositoryError_whenInitialising_thenDialogShouldBeSetToshow() async throws {
+        // Setup
+        let expectedErrorDescription = RepositoryErrors.badRequestError.localizedDescription
+        let expectedShowErrorAlertValue = true
+        
+        stub(mockRepository) { stub in
+            when(stub.fetchAccountHolder()).thenThrow(RepositoryErrors.badRequestError)
+        }
+        
+        // When
+        let sut = HomeViewModel(repository: mockRepository)
+        
+        // Then and verify
+        sut.errorDescription
+            .drive(onNext: { actual in
+                XCTAssertEqual(expectedErrorDescription, actual)
+            })
+            .disposed(by: disposeBag)
+        sut.showErrorAlert
+            .drive(onNext: { actual in
+                XCTAssertEqual(expectedShowErrorAlertValue, actual)
+            })
+            .disposed(by: disposeBag)
+    }
+    
+// MARK: - On Tap Handler Tests
+    
+    @MainActor
+    func test_givenMissingAccountInformationRepositoryError_whenOnTopUpButtonTapTriggered_thenShowCreateGoalAlertShown() async throws {
+        // Setup
+        let accountHolder = AccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL,
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                name: "Personal",
+                feed: [
+                    FeedItem(
+                        feedItemUid: UUID(),
+                        categoryUid: UUID(),
+                        amount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        sourceAmount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        direction: DirectionType.OUT,
+                        updatedAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        transactionTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        settlementTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        retryAllocationUntilTime: nil,
+                        source: SourceType.MASTER_CARD,
+                        sourceSubType: nil,
+                        status: StatusType.SETTLED,
+                        transactingApplicationUserUid: nil,
+                        counterPartyType: CounterPartyType.CUSTOMER,
+                        counterPartyName: "Sainsbury's Croydon",
+                        counterPartySubEntityUid: nil,
+                        counterPartySubEntityName: nil,
+                        counterPartySubEntityIdentifier: nil,
+                        counterPartySubEntitySubIdentifier: nil,
+                        exchangeRate: nil,
+                        totalFees: nil,
+                        totalFeeAmount: nil,
+                        reference: "Test reference",
+                        country: CountryType.GB,
+                        spendingCategory: SpendingCategoryType.OTHER,
+                        userNote: nil,
+                        roundUp: nil,
+                        hasAttachment: false,
+                        hasReceipt: false,
+                        batchPaymentDetails: nil
+                    )
+                ],
+                balance: Balance(
+                    clearedBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 600
+                    ),
+                    pendingTransactions: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 800
+                    )
+                ),
+                savingsGoal: nil
+            )
+        )
+        
+        stub(mockRepository) { stub in
+            when(stub.fetchAccountHolder()).then { _ in
+                return accountHolder
+            }
+            when(stub.fetchSavingsGoal()).thenThrow(RepositoryErrors.missingAccountInformationError)
+        }
+        
+        let expected = true
+        
+        let sut = HomeViewModel(repository: mockRepository)
+        
+        // When
+        sut.topUpButtonTapTrigger.accept(())
+        
+        // Then and verify
+        sut.showCreateGoalAlert
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expected)
+            })
+            .disposed(by: disposeBag)
+    }
+    
+    // TODO: givenSavingsGoalProvided_whenOnTopUpButtonTapTriggered_thenShowSendTopUpAmountAlertShown
+}

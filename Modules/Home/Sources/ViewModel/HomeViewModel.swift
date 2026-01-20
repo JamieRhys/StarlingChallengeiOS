@@ -11,9 +11,17 @@ import RxCocoa
 import RxSwift
 import Core
 
-enum TertiaryBalanceType {
+enum TertiaryBalanceType: Equatable {
     case pending(String)
     case roundUp(String)
+    
+    static func ==(lhs: TertiaryBalanceType, rhs: TertiaryBalanceType) -> Bool {
+        switch(lhs, rhs) {
+            case (.pending(let a), .pending(let b)) where a == b: return true
+            case (.roundUp(let a), .roundUp(let b)) where a == b: return true
+            default: return false
+        }
+    }
 }
 
 final class HomeViewModel {
@@ -190,7 +198,7 @@ final class HomeViewModel {
         }
     }
     
-    func onQuitAppButtonTap() {
+    private func onQuitAppButtonTap() {
         // Note: No data will be written when this executes. We do not want the app
         // to continue when the user is unable to access the data. This is fine for
         // a demo app such as this, however, in a production app a way would need to be
