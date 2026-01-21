@@ -342,5 +342,238 @@ final class HomeViewModelTests: XCTestCase {
             .disposed(by: disposeBag)
     }
     
-    // TODO: givenSavingsGoalProvided_whenOnTopUpButtonTapTriggered_thenShowSendTopUpAmountAlertShown
+    // TODO:
+    @MainActor
+    func test_givenSavingsGoalProvided_whenOnTopUpButtonTapTriggered_thenShowSendTopUpAmountAlertShown() async throws {
+        // Setup
+        let accountHolder = AccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL,
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                name: "Personal",
+                feed: [
+                    FeedItem(
+                        feedItemUid: UUID(),
+                        categoryUid: UUID(),
+                        amount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        sourceAmount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        direction: DirectionType.OUT,
+                        updatedAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        transactionTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        settlementTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        retryAllocationUntilTime: nil,
+                        source: SourceType.MASTER_CARD,
+                        sourceSubType: nil,
+                        status: StatusType.SETTLED,
+                        transactingApplicationUserUid: nil,
+                        counterPartyType: CounterPartyType.CUSTOMER,
+                        counterPartyName: "Sainsbury's Croydon",
+                        counterPartySubEntityUid: nil,
+                        counterPartySubEntityName: nil,
+                        counterPartySubEntityIdentifier: nil,
+                        counterPartySubEntitySubIdentifier: nil,
+                        exchangeRate: nil,
+                        totalFees: nil,
+                        totalFeeAmount: nil,
+                        reference: "Test reference",
+                        country: CountryType.GB,
+                        spendingCategory: SpendingCategoryType.OTHER,
+                        userNote: nil,
+                        roundUp: nil,
+                        hasAttachment: false,
+                        hasReceipt: false,
+                        batchPaymentDetails: nil
+                    )
+                ],
+                balance: Balance(
+                    clearedBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 600
+                    ),
+                    pendingTransactions: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 800
+                    )
+                ),
+                savingsGoal: nil
+            )
+        )
+        
+        let savingsGoal = SavingsGoal(
+            savingsGoalUid: UUID(),
+            name: "Test Savings Goal",
+            target: CurrencyAndAmount(
+                currency: CurrencyType.GBP,
+                minorUnits: 0
+            ),
+            totalSaved: CurrencyAndAmount(
+                currency: CurrencyType.GBP,
+                minorUnits: 0
+            ),
+            savedPercentage: 0,
+            state: StateType.ACTIVE
+        )
+        
+        stub(mockRepository) { stub in
+            when(stub.fetchAccountHolder()).then { _ in
+                return accountHolder
+            }
+            when(stub.fetchSavingsGoal()).then { _ in
+                return savingsGoal
+            }
+        }
+        
+        let expected: AlertDialogType = .sendRoundUp(amount: "£0.50", goalName: savingsGoal.name)
+        
+        let sut = HomeViewModel(repository: mockRepository)
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
+        
+        // When
+        sut.topUpButtonTapTrigger.accept(())
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
+        
+        sut.showAlert
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expected)
+            })
+            .disposed(by: disposeBag)
+    }
+    
+    @MainActor
+    func test_givenValidReturn_whenOnCreateNewGoalButtonTapped_thenSendRoundUpAlertShown() async throws {
+        // Setup
+        let accountHolder = AccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL,
+            account: Account(
+                accountUid: UUID(),
+                accountType: AccountType.PRIMARY,
+                defaultCategory: UUID(),
+                currency: CurrencyType.GBP,
+                createdAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                name: "Personal",
+                feed: [
+                    FeedItem(
+                        feedItemUid: UUID(),
+                        categoryUid: UUID(),
+                        amount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        sourceAmount: CurrencyAndAmount(
+                            currency: CurrencyType.GBP,
+                            minorUnits: 150,
+                        ),
+                        direction: DirectionType.OUT,
+                        updatedAt: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        transactionTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        settlementTime: isoDateFormatter.date(from: "2024-01-01T12:00:00.000Z")!,
+                        retryAllocationUntilTime: nil,
+                        source: SourceType.MASTER_CARD,
+                        sourceSubType: nil,
+                        status: StatusType.SETTLED,
+                        transactingApplicationUserUid: nil,
+                        counterPartyType: CounterPartyType.CUSTOMER,
+                        counterPartyName: "Sainsbury's Croydon",
+                        counterPartySubEntityUid: nil,
+                        counterPartySubEntityName: nil,
+                        counterPartySubEntityIdentifier: nil,
+                        counterPartySubEntitySubIdentifier: nil,
+                        exchangeRate: nil,
+                        totalFees: nil,
+                        totalFeeAmount: nil,
+                        reference: "Test reference",
+                        country: CountryType.GB,
+                        spendingCategory: SpendingCategoryType.OTHER,
+                        userNote: nil,
+                        roundUp: nil,
+                        hasAttachment: false,
+                        hasReceipt: false,
+                        batchPaymentDetails: nil
+                    )
+                ],
+                balance: Balance(
+                    clearedBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 600
+                    ),
+                    pendingTransactions: CurrencyAndAmount(
+                        currency: CurrencyType.GBP,
+                        minorUnits: 800
+                    )
+                ),
+                savingsGoal: nil
+            )
+        )
+        
+        let savingsGoal = SavingsGoal(
+            savingsGoalUid: UUID(),
+            name: "Test Savings Goal",
+            target: CurrencyAndAmount(
+                currency: CurrencyType.GBP,
+                minorUnits: 0
+            ),
+            totalSaved: CurrencyAndAmount(
+                currency: CurrencyType.GBP,
+                minorUnits: 0
+            ),
+            savedPercentage: 0,
+            state: StateType.ACTIVE
+        )
+        
+        stub(mockRepository) { stub in
+            when(stub.fetchAccountHolder()).then { _ in
+                return accountHolder
+            }
+            when(stub.createSavingsGoal()).then { _ in
+                return savingsGoal
+            }
+        }
+        
+        let expected: AlertDialogType = .sendRoundUp(amount: "£0.50", goalName: savingsGoal.name)
+        
+        let sut = HomeViewModel(repository: mockRepository)
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
+        
+        // When
+        sut.createNewGoalButtonTapTrigger.accept(())
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
+        
+        sut.showAlert
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expected)
+            })
+            .disposed(by: disposeBag)
+    }
 }

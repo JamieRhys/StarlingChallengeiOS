@@ -27,12 +27,14 @@ enum TertiaryBalanceType: Equatable {
 enum AlertDialogType: Equatable {
     case none
     case createGoal
+    case sendRoundUp(amount: String, goalName: String)
     case failureAlert(String)
     
     static func ==(lhs: AlertDialogType, rhs: AlertDialogType) -> Bool {
         switch (lhs, rhs) {
             case (.none, .none): return true
             case (.createGoal, .createGoal): return true
+            case (.sendRoundUp(let a, let aName), .sendRoundUp(let b, let bName)) where a == b && aName == bName: return true
             case (.failureAlert(let a), .failureAlert(let b)) where a == b: return true
             default: return false
         }
@@ -59,6 +61,8 @@ final class HomeViewModel {
     private let topUpButtonTrigger = PublishRelay<Void>()
     private let quitAppButtonTrigger = PublishRelay<Void>()
     private let createNewGoalButtonTrigger = PublishRelay<Void>()
+    
+    private var roundUpAmount: CurrencyAndAmount = CurrencyAndAmount(currency: CurrencyType.GBP, minorUnits: 0)
     
     init(
         repository: HomeRepositoryProtocol,
@@ -151,7 +155,7 @@ final class HomeViewModel {
     
     private func updateTertiaryBalance(feedItems: [FeedItem]) {
         // Calculates the round up amount (if present). Zero if not.
-        let roundUpAmount = CurrencyAndAmount.roundUpAmount(feedItems: feedItems)
+        roundUpAmount = CurrencyAndAmount.roundUpAmount(feedItems: feedItems)
         
         // If the amount is greater than 0, change the tertiary balance text to show the amount.
         if roundUpAmount.minorUnits > 0 {
@@ -193,7 +197,12 @@ final class HomeViewModel {
                 
                 Logger.statistics.debug("Goal found: \(savingsGoal.name)")
                 
-                // TODO: Request if user is sure they want to send the funds to the space.
+                viewState.showAlert.accept(
+                    .sendRoundUp(
+                        amount: roundUpAmount.formattedBalance,
+                        goalName: savingsGoal.name,
+                    )
+                )
             } catch let error as RepositoryErrors {
                 switch error {
                     case .missingAccountInformationError:
@@ -224,7 +233,14 @@ final class HomeViewModel {
             do {
                 let savingsGoal = try await repository.createSavingsGoal()
                 
-                Logger.statistics.debug("Goal created: \(savingsGoal.name), Goal UUID: \(savingsGoal.savingsGoalUid)")
+                Logger.statistics.debug("amount: \(roundUpAmount.formattedBalance)")
+                
+                viewState.showAlert.accept(
+                    .sendRoundUp(
+                        amount: roundUpAmount.formattedBalance,
+                        goalName: savingsGoal.name
+                    )
+                )
             } catch let error as RepositoryErrors {
                 switch error {
                     case .badRequestError:
