@@ -117,8 +117,9 @@ final class HomeHeaderView: UIView {
     }()
     
     // MARK: - Initialisation
-    override init(frame: CGRect) {
+    init(_ frame: CGRect = .zero, accessibilityIdentifier: String) {
         super.init(frame: frame)
+        self.accessibilityIdentifier = accessibilityIdentifier
         setupViews()
         setupConstraints()
     }

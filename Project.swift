@@ -45,6 +45,20 @@ let project = Project(
             ],
             dependencies: [.target(name: "StarlingChallengeiOS")]
         ),
+        .target(
+            name: "StarlingChallengeiOSUITests",
+            destinations: .iOS,
+            product: .uiTests,
+            bundleId: "uk.co.jaffakree.StarlingChallengeiOSUITests",
+            infoPlist: .default,
+            sources: ["StarlingChallengeiOS/UITests/**"],
+            dependencies: [
+                .target(name: "StarlingChallengeiOS"),
+                .project(target: "Core", path: "Core"),
+                .project(target: "Home", path: "Modules"),
+                ProjectDescription.TargetDependency.xctest,
+            ]
+        )
     ]
 )
 

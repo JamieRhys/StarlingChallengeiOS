@@ -25,8 +25,9 @@ class TransactionListCollectionView: UIView {
         return cell
     }
     
-    override init(frame: CGRect) {
+    init(_ frame: CGRect = .zero, accessibilityIdentifier: String) {
         super.init(frame: frame)
+        self.accessibilityIdentifier = accessibilityIdentifier
         setupCollectionView()
     }
     

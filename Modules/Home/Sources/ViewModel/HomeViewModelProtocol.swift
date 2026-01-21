@@ -10,10 +10,8 @@ import RxCocoa
 import Core
 
 protocol HomeViewModelProtocol {
-    var showCreateGoalAlert: Driver<Bool> { get }
-    var showErrorAlert: Driver<Bool> { get }
-    
-    var errorDescription: Driver<String?> { get }
+    var showAlert: Driver<AlertDialogType> { get }
+
     var accountName: Driver<String> { get }
     var customerGreeting: Driver<String> { get }
     var availableBalance: Driver<String> { get }

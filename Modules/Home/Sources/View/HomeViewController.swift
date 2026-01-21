@@ -12,6 +12,24 @@ import RxCocoa
 import OSLog
 
 final class HomeViewController: UIViewController {
+// MARK: - Accessibility Identifiers
+    
+    public struct AccessibilityIdentifiers {
+        private static let base = "HomeViewController"
+        
+        public static let headerView = "\(base).view.header"
+        public static let weekPicker = "\(base).view.weekPicker"
+        public static let transactionList = "\(base).view.transactionList"
+        
+        public static let failureAlert = "\(base).alert.failure"
+        public static let createNewGoalAlert = "\(base).alert.createNewGoal"
+        
+        public static let failureAlertDismissButton = "\(failureAlert).button.dismiss"
+        public static let createNewGoalAlertDismissButton = "\(createNewGoalAlert).button.dismiss"
+        public static let createNewGoalAlertYesButton = "\(createNewGoalAlert).button.yes"
+    }
+    
+    
 // MARK: - Properties
     
     private let viewModel: HomeViewModelProtocol
@@ -21,9 +39,9 @@ final class HomeViewController: UIViewController {
     
 // MARK: - UI Components
 
-    private let headerView = HomeHeaderView()
-    private let weekPicker = WeekPickerView()
-    private let transactionList = TransactionListCollectionView()
+    private let headerView = HomeHeaderView(accessibilityIdentifier: AccessibilityIdentifiers.headerView)
+    private let weekPicker = WeekPickerView(accessibilityIdentifier: AccessibilityIdentifiers.weekPicker)
+    private let transactionList = TransactionListCollectionView(accessibilityIdentifier: AccessibilityIdentifiers.transactionList)
     
     private var failureAlertDismissButton: UIAlertAction!
     private let failureAlert: UIAlertController = {
@@ -32,6 +50,9 @@ final class HomeViewController: UIViewController {
             message: "",
             preferredStyle: .alert
         )
+        
+        alert.view.accessibilityIdentifier = AccessibilityIdentifiers.failureAlert
+        
         return alert
     }()
     private var createNewGoalAlertDismissButton: UIAlertAction!
@@ -42,6 +63,9 @@ final class HomeViewController: UIViewController {
             message: "Would you like to create a new goal?",
             preferredStyle: .alert
         )
+        
+        alert.view.accessibilityIdentifier = AccessibilityIdentifiers.createNewGoalAlert
+        
         return alert
     }()
     
@@ -97,11 +121,14 @@ final class HomeViewController: UIViewController {
             style: .cancel,
             handler: { _ in self.createNewGoalAlert.dismiss(animated: true) }
         )
+        createNewGoalAlertDismissButton.accessibilityIdentifier = AccessibilityIdentifiers.createNewGoalAlertDismissButton
+        
         createNewGoalAlertYesButton = UIAlertAction(
             title: "Yes",
             style: .default,
             handler: { _ in self.viewModel.createNewGoalButtonTapTrigger.accept(()) }
         )
+        createNewGoalAlertYesButton.accessibilityIdentifier = AccessibilityIdentifiers.createNewGoalAlertYesButton
         
         // Add the above actions buttons to the create new goal alert dialog
         createNewGoalAlert.addAction(createNewGoalAlertDismissButton)
@@ -112,6 +139,7 @@ final class HomeViewController: UIViewController {
             style: .default,
             handler: { _ in self.viewModel.quitAppButtonTapTrigger.accept(()) }
         )
+        failureAlertDismissButton.accessibilityIdentifier = AccessibilityIdentifiers.failureAlertDismissButton
         
         // Add the action button to the failure alert dialog
         failureAlert.addAction(failureAlertDismissButton)
@@ -175,33 +203,19 @@ final class HomeViewController: UIViewController {
             .disposed(by: disposeBag)
         
         viewModel
-            .errorDescription
-            .drive(onNext: { [weak self] description in
-                self?.failureAlert.message = description
-            })
-            .disposed(by: disposeBag)
-        
-        configureAlertBindings()
-    }
-    
-    private func configureAlertBindings() {
-        viewModel
-            .showErrorAlert
-            .drive(onNext: { [weak self] show in
-                // Unwrap self safely
-                guard let self = self else { return }
+            .showAlert
+            .drive(onNext: { [weak self] alert in
+                // Safely unwrap self
+                guard let self else { return }
                 
-                if show { self.present(self.failureAlert, animated: true) }
-            })
-            .disposed(by: disposeBag)
-        
-        viewModel
-            .showCreateGoalAlert
-            .drive(onNext: { [weak self] show in
-                // Unwrap self safely
-                guard let self = self else { return }
-                
-                if show { self.present(self.createNewGoalAlert, animated: true) }
+                switch alert {
+                    case .createGoal:
+                        self.present(self.createNewGoalAlert, animated: true)
+                    case .failureAlert(let description):
+                        self.failureAlert.message = description
+                        self.present(self.failureAlert, animated: true)
+                    default: break
+                }
             })
             .disposed(by: disposeBag)
     }
