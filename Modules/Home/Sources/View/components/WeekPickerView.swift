@@ -55,8 +55,9 @@ final class WeekPickerView: UIView {
     
     required init?(coder: NSCoder) { fatalError("Not implemented") }
     
-    override init(frame: CGRect) {
+    init(_ frame: CGRect = .zero, accessibilityIdentifier: String) {
         super.init(frame: frame)
+        self.accessibilityIdentifier = accessibilityIdentifier
         setupViews()
         setupConstraints()
     }

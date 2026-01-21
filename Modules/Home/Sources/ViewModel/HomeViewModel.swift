@@ -24,14 +24,27 @@ enum TertiaryBalanceType: Equatable {
     }
 }
 
+enum AlertDialogType: Equatable {
+    case none
+    case createGoal
+    case failureAlert(String)
+    
+    static func ==(lhs: AlertDialogType, rhs: AlertDialogType) -> Bool {
+        switch (lhs, rhs) {
+            case (.none, .none): return true
+            case (.createGoal, .createGoal): return true
+            case (.failureAlert(let a), .failureAlert(let b)) where a == b: return true
+            default: return false
+        }
+    }
+}
+
 final class HomeViewModel {
     private let repository: HomeRepositoryProtocol!
     private let disposeBag: DisposeBag!
     
     private struct ViewState {
-        let showCreateGoalAlert = BehaviorRelay<Bool>(value: false)
-        let showErrorAlert = BehaviorRelay<Bool>(value: false)
-        let errorDescription = BehaviorRelay<String?>(value: nil)
+        let showAlert = BehaviorRelay<AlertDialogType>(value: .none)
         let accountName = BehaviorRelay<String>(value: "Loading...")
         let customerGreeting = BehaviorRelay<String>(value: "Loading...")
         let availableBalance = BehaviorRelay<String>(value: "Loading...")
@@ -102,9 +115,8 @@ final class HomeViewModel {
                         // Update the round up label if there are any eligible transactions available.
                         self.updateTertiaryBalance(feedItems: transactions)
                         
-                    } catch {
-                        self.viewState.errorDescription.accept(error.localizedDescription)
-                        self.viewState.showErrorAlert.accept(true)
+                    } catch let error {
+                        self.viewState.showAlert.accept(.failureAlert(error.localizedDescription))
                     }
                 }
             })
@@ -132,8 +144,7 @@ final class HomeViewModel {
                 // Convert the transaction list to an array of TransactionItems and publish to list view.
                 viewState.transactionList.accept(accountHolder.account.feed.map { item in item.convertToTransactionItem() })
             } catch let error as RepositoryErrors {
-                viewState.errorDescription.accept(error.localizedDescription)
-                viewState.showErrorAlert.accept(true)
+                viewState.showAlert.accept(.failureAlert(error.localizedDescription))
             }
         }
     }
@@ -189,7 +200,8 @@ final class HomeViewModel {
                         Logger.statistics.debug("Goal non-existant, needs to be created")
                         
                         // Request authorisation to create a new space.
-                        viewState.showCreateGoalAlert.accept(true)
+//                        viewState.showCreateGoalAlert.accept(true) TODO: Remove
+                        viewState.showAlert.accept(.createGoal)
                     default:
                         Logger.statistics.error("Error caught: \(error.localizedDescription)")
                 }
@@ -212,10 +224,9 @@ final class HomeViewModel {
 }
 
 extension HomeViewModel: HomeViewModelProtocol {
-    var showCreateGoalAlert: Driver<Bool> { viewState.showCreateGoalAlert.asDriver() }
-    var showErrorAlert: Driver<Bool> { viewState.showErrorAlert.asDriver() }
+    var showAlert: Driver<AlertDialogType> { viewState.showAlert.asDriver() }
+
     
-    var errorDescription: Driver<String?> { viewState.errorDescription.asDriver() }
     var accountName: Driver<String> { viewState.accountName.asDriver() }
     var customerGreeting: Driver<String> { viewState.customerGreeting.asDriver() }
     var availableBalance: Driver<String> { viewState.availableBalance.asDriver() }
