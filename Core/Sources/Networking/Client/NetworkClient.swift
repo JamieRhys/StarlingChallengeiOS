@@ -37,6 +37,7 @@ public class NetworkClient: NetworkClientProtocol {
             .validate(statusCode: 200..<300)
             .value(of: type)
         } catch let error {
+            Logger.statistics.error("Api Error Caught: \(error), \(error.localizedDescription)")
             throw mapToApiError(error)
         }
     }
