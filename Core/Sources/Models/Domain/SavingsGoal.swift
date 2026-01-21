@@ -10,7 +10,7 @@ import Foundation
 public struct SavingsGoal: Equatable {
     public let savingsGoalUid: UUID
     public let name: String
-    public let target: CurrencyAndAmount
+    public let target: CurrencyAndAmount?
     public let totalSaved: CurrencyAndAmount
     public let savedPercentage: Int
     public let state: StateType
@@ -18,7 +18,7 @@ public struct SavingsGoal: Equatable {
     public init(
         savingsGoalUid: UUID,
         name: String,
-        target: CurrencyAndAmount,
+        target: CurrencyAndAmount?,
         totalSaved: CurrencyAndAmount,
         savedPercentage: Int,
         state: StateType

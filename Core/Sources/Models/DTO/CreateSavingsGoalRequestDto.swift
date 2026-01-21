@@ -10,13 +10,16 @@ import Foundation
 public struct CreateSavingsGoalRequestDto: Codable {
     public let name: String
     public let currency: String
-    public let target: CurrencyAndAmountDto?
+    public let target: CurrencyAndAmountDto
     public let photo: String?
     
     public init(name: String, currency: String) {
         self.name = name
         self.currency = currency
-        self.target = nil
+        self.target = CurrencyAndAmountDto(
+            currency: CurrencyType.GBP.toString(),
+            minorUnits: 0
+        )
         self.photo = nil
     }
 }

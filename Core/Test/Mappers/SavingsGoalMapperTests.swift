@@ -36,7 +36,37 @@ final class SavingsGoalMapperTests: XCTestCase {
             name: dto.name,
             target: try CurrencyAndAmountMapper.toDomain(from: dto.target!),
             totalSaved: try CurrencyAndAmountMapper.toDomain(from: dto.totalSaved!),
-            savedPercentage: dto.savedPercentage,
+            savedPercentage: dto.savedPercentage!,
+            state: StateType.from(string: dto.state)!,
+        )
+        
+        // When
+        let actual = try? SavingsGoalMapper.toDomain(from: dto)
+        
+        // Then and verify
+        XCTAssertEqual(actual, expected)
+    }
+    
+    func test_DTOtoDomain_givenNilTarget_whenMapping_thenThrowsInvalidEmbeddedObjectMappingError() throws {
+        // Setup
+        let dto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test saving goal",
+            target: nil,
+            totalSaved: CurrencyAndAmountDto(
+                currency: CurrencyType.GBP.toString(),
+                minorUnits: 400
+            ),
+            savedPercentage: 50,
+            state: StateType.ACTIVE.toString()
+        )
+        
+        let expected = SavingsGoal(
+            savingsGoalUid: UUID(uuidString: dto.savingsGoalUid)!,
+            name: dto.name,
+            target: nil,
+            totalSaved: try CurrencyAndAmountMapper.toDomain(from: dto.totalSaved!),
+            savedPercentage: dto.savedPercentage!,
             state: StateType.from(string: dto.state)!,
         )
         
@@ -72,28 +102,6 @@ final class SavingsGoalMapperTests: XCTestCase {
             XCTFail("Expected to fail, got success instead.")
         } catch let actual as MappingErrors {
             XCTAssertEqual(actual, expected)
-        }
-    }
-    
-    func test_DTOtoDomain_givenNilTarget_whenMapping_thenThrowsInvalidEmbeddedObjectMappingError() throws {
-        // Setup
-        let dto = SavingsGoalDto(
-            savingsGoalUid: UUID().uuidString,
-            name: "Test saving goal",
-            target: nil,
-            totalSaved: CurrencyAndAmountDto(
-                currency: CurrencyType.GBP.toString(),
-                minorUnits: 400
-            ),
-            savedPercentage: 50,
-            state: StateType.ACTIVE.toString()
-        )
-        
-        let expected = MappingErrors.invalidEmbeddedObject
-        
-        // When, then and verify
-        XCTAssertThrowsError(try SavingsGoalMapper.toDomain(from: dto)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
         }
     }
     
@@ -179,7 +187,7 @@ final class SavingsGoalMapperTests: XCTestCase {
         XCTAssertEqual(actual, expected)
     }
     
-    func test_givenNilTarget_whenMappingPersistenceStoreToDomain_thenInvalidEmbeddedObjectMappingErrorThrown() throws {
+    func test_givenNilTarget_whenMappingPersistenceStoreToDomain_thenExpectedObjectReturned() throws {
         // Setup
         let pso = RealmSavingsGoal(
             uuid: UUID(),
@@ -193,12 +201,20 @@ final class SavingsGoalMapperTests: XCTestCase {
             state: StateType.ACTIVE.rawValue
         )
         
-        let expected = MappingErrors.invalidEmbeddedObject
+        let expected = SavingsGoal(
+            savingsGoalUid: pso.uuid,
+            name: pso.name,
+            target: nil,
+            totalSaved: try CurrencyAndAmountMapper.toDomain(from: pso.totalSaved!),
+            savedPercentage: pso.savedPercentage,
+            state: StateType(rawValue: pso.state)!
+        )
         
-        // When, then and verify
-        XCTAssertThrowsError(try SavingsGoalMapper.toDomain(from: pso)) { actual in
-            XCTAssertEqual(actual as? MappingErrors, expected)
-        }
+        // When
+        let actual = try SavingsGoalMapper.toDomain(from: pso)
+        
+        // Then and verify
+        XCTAssertEqual(actual, expected)
     }
     
     func test_givenNilTotalSaved_whenMappingPersistenceStoreToDomain_thenInvalidEmbeddedObjectMappingErrorThrown() throws {

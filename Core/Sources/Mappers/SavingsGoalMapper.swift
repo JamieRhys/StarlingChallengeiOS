@@ -26,11 +26,11 @@ public struct SavingsGoalMapper {
         }
         
         // Check if target is nil and if not, attempt to map to valid CurrencyAndAmount
-        let target: CurrencyAndAmount = try {
+        let target: CurrencyAndAmount? = try {
             if let targetDto = dto.target {
                 return try CurrencyAndAmountMapper.toDomain(from: targetDto)
             } else {
-                throw MappingErrors.invalidEmbeddedObject
+                return nil
             }
         }()
         
@@ -40,6 +40,14 @@ public struct SavingsGoalMapper {
                 return try CurrencyAndAmountMapper.toDomain(from: totalSavedDto)
             } else {
                 throw MappingErrors.invalidEmbeddedObject
+            }
+        }()
+        
+        let savedPercentage = {
+            if let savedPercentageDto = dto.savedPercentage {
+                return savedPercentageDto
+            } else {
+                return 0
             }
         }()
         
@@ -54,7 +62,7 @@ public struct SavingsGoalMapper {
             name: dto.name,
             target: target,
             totalSaved: totalSaved,
-            savedPercentage: dto.savedPercentage,
+            savedPercentage: savedPercentage,
             state: state
         )
     }
@@ -72,7 +80,7 @@ public struct SavingsGoalMapper {
         }
         
         // Attempt to convert target into a valid CurrencyAndAmount
-        let target: CurrencyAndAmount = try {
+        let target: CurrencyAndAmount? = try {
             if let poTarget = object.target {
                 do {
                     return try CurrencyAndAmountMapper.toDomain(from: poTarget)
@@ -80,7 +88,7 @@ public struct SavingsGoalMapper {
                     throw MappingErrors.invalidEmbeddedObject
                 }
             } else {
-                throw MappingErrors.invalidEmbeddedObject
+                return nil
             }
         }()
         
@@ -108,10 +116,18 @@ public struct SavingsGoalMapper {
     }
     
     public static func toPersistenceStore(from object: SavingsGoal) throws -> RealmSavingsGoal {
+        let target: RealmCurrencyAndAmount? = {
+            if let domain = object.target {
+                return CurrencyAndAmountMapper.toPersistence(from: domain)
+            } else {
+                return nil
+            }
+        }()
+        
         return RealmSavingsGoal(
             uuid: object.savingsGoalUid,
             name: object.name,
-            target: CurrencyAndAmountMapper.toPersistence(from: object.target),
+            target: target,
             totalSaved: CurrencyAndAmountMapper.toPersistence(from: object.totalSaved),
             savedPercentage: object.savedPercentage,
             state: object.state.rawValue,

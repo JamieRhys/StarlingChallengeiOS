@@ -13,7 +13,7 @@ public struct SavingsGoalDto: Codable, Equatable {
     public let name: String
     public let target: CurrencyAndAmountDto?
     public let totalSaved: CurrencyAndAmountDto?
-    public let savedPercentage: Int
+    public let savedPercentage: Int?
     public let state: String
     
     public init(
@@ -21,7 +21,7 @@ public struct SavingsGoalDto: Codable, Equatable {
         name: String,
         target: CurrencyAndAmountDto?,
         totalSaved: CurrencyAndAmountDto?,
-        savedPercentage: Int,
+        savedPercentage: Int?,
         state: String
     ) {
         self.savingsGoalUid = savingsGoalUid
