@@ -200,7 +200,6 @@ final class HomeViewModel {
                         Logger.statistics.debug("Goal non-existant, needs to be created")
                         
                         // Request authorisation to create a new space.
-//                        viewState.showCreateGoalAlert.accept(true) TODO: Remove
                         viewState.showAlert.accept(.createGoal)
                     default:
                         Logger.statistics.error("Error caught: \(error.localizedDescription)")
@@ -220,13 +219,28 @@ final class HomeViewModel {
     
     private func onCreateNewGoalButtonTap() {
         Logger.statistics.debug("Create new goal button tapped")
+        
+        Task {
+            do {
+                let savingsGoal = try await repository.createSavingsGoal()
+                
+                Logger.statistics.debug("Goal created: \(savingsGoal.name), Goal UUID: \(savingsGoal.savingsGoalUid)")
+            } catch let error as RepositoryErrors {
+                switch error {
+                    case .badRequestError:
+                        // TODO: Do something with this.
+                        Logger.statistics.error("Do something with this error like show an alert.")
+                    default:
+                        viewState.showAlert.accept(.failureAlert(error.localizedDescription))
+                }
+            }
+        }
     }
 }
 
 extension HomeViewModel: HomeViewModelProtocol {
     var showAlert: Driver<AlertDialogType> { viewState.showAlert.asDriver() }
 
-    
     var accountName: Driver<String> { viewState.accountName.asDriver() }
     var customerGreeting: Driver<String> { viewState.customerGreeting.asDriver() }
     var availableBalance: Driver<String> { viewState.availableBalance.asDriver() }
