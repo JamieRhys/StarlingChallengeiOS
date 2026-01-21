@@ -71,6 +71,7 @@ final class HomeViewModelTests: XCTestCase {
             )
         )
         
+        let expectedShowAlert: AlertDialogType = .none
         let expectedGreeting = "Hello \(accountHolder.firstName)"
         let expectedAccountName = accountHolder.account.name
         let expectedAvailableBalance = accountHolder.account.balance.effectiveBalance.formattedBalance
@@ -89,6 +90,11 @@ final class HomeViewModelTests: XCTestCase {
         try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
         
         // Then and verify
+        sut.showAlert
+            .drive(onNext: { actual in
+                XCTAssertEqual(actual, expectedShowAlert)
+            })
+            .disposed(by: disposeBag)
         sut.customerGreeting
             .drive(onNext: { actual in
                 XCTAssertEqual(actual, expectedGreeting)
@@ -217,8 +223,7 @@ final class HomeViewModelTests: XCTestCase {
     @MainActor
     func test_givenRepositoryError_whenInitialising_thenDialogShouldBeSetToshow() async throws {
         // Setup
-        let expectedErrorDescription = RepositoryErrors.badRequestError.localizedDescription
-        let expectedShowErrorAlertValue = true
+        let expected: AlertDialogType = .failureAlert(RepositoryErrors.badRequestError.localizedDescription)
         
         stub(mockRepository) { stub in
             when(stub.fetchAccountHolder()).thenThrow(RepositoryErrors.badRequestError)
@@ -226,16 +231,12 @@ final class HomeViewModelTests: XCTestCase {
         
         // When
         let sut = HomeViewModel(repository: mockRepository)
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s to allow Task to complete
         
         // Then and verify
-        sut.errorDescription
+        sut.showAlert
             .drive(onNext: { actual in
-                XCTAssertEqual(expectedErrorDescription, actual)
-            })
-            .disposed(by: disposeBag)
-        sut.showErrorAlert
-            .drive(onNext: { actual in
-                XCTAssertEqual(expectedShowErrorAlertValue, actual)
+                XCTAssertEqual(actual, expected)
             })
             .disposed(by: disposeBag)
     }
@@ -326,7 +327,7 @@ final class HomeViewModelTests: XCTestCase {
             when(stub.fetchSavingsGoal()).thenThrow(RepositoryErrors.missingAccountInformationError)
         }
         
-        let expected = true
+        let expected:AlertDialogType = .createGoal
         
         let sut = HomeViewModel(repository: mockRepository)
         
@@ -334,7 +335,7 @@ final class HomeViewModelTests: XCTestCase {
         sut.topUpButtonTapTrigger.accept(())
         
         // Then and verify
-        sut.showCreateGoalAlert
+        sut.showAlert
             .drive(onNext: { actual in
                 XCTAssertEqual(actual, expected)
             })
