@@ -130,8 +130,6 @@ final class HomeRepository: HomeRepositoryProtocol {
                 } else {
                     return try {
                         if let dto = savingsGoalResponseDto.savingsGoalList.first {
-                            Logger.statistics.info("Account UUID: \(accountUid.uuidString), Savings Goal UUID: \(dto.savingsGoalUid)")
-                            
                             return try SavingsGoalMapper.toDomain(from: dto)
                         } else {
                             throw RepositoryErrors.parsingError
@@ -145,6 +143,51 @@ final class HomeRepository: HomeRepositoryProtocol {
                 }
                 
                 return try SavingsGoalMapper.toDomain(from: object)
+            }
+        } catch let error {
+            throw mapToRepositoryErrors(error)
+        }
+    }
+    
+    public func createSavingsGoal() async throws -> SavingsGoal {
+        do {
+            // Grab
+            let accountUid = try {
+                if let psoAccountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil).first {
+                    return try AccountHolderMapper.toDomain(object: psoAccountHolder).account.accountUid.uuidString
+                } else {
+                    throw RepositoryErrors.parsingError
+                }
+            }()
+            
+             // TODO: The following could be improved on by allowing the user to customise things like the space name and so on.
+            let response = try await apiService.createSavingsGoal(
+                accountUid: accountUid,
+                using: CreateSavingsGoalRequestDto(
+                    name: "My Savings Space",
+                    currency: CurrencyType.GBP.toString(),
+                )
+            )
+            
+            if response.success {
+                var savingsGoalDto: SavingsGoalDto?
+                
+                repeat {
+                    savingsGoalDto = try await apiService.fetchSavingsGoal(
+                        accountUid: accountUid,
+                        savingsGoalUid: response.savingsGoalUid
+                    )
+                } while(savingsGoalDto == nil)
+                
+                return try {
+                    if let dto = savingsGoalDto {
+                        return try SavingsGoalMapper.toDomain(from: dto)
+                    } else {
+                        throw RepositoryErrors.parsingError
+                    }
+                }()
+            } else {
+                throw RepositoryErrors.badRequestError
             }
         } catch let error {
             throw mapToRepositoryErrors(error)
