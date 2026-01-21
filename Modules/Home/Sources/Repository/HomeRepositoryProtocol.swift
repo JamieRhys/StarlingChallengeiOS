@@ -14,4 +14,6 @@ protocol HomeRepositoryProtocol {
     func fetchSettledTransactionsBetween(minDate: Date, maxDate: Date) async throws -> [FeedItem]
     
     func fetchSavingsGoal() async throws -> SavingsGoal
+    
+    func createSavingsGoal() async throws -> SavingsGoal
 }
