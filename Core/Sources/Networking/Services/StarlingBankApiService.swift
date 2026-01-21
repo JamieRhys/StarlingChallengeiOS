@@ -98,12 +98,21 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         )
     }
     
-    public func createSavingsGoal(accountUid: String, using request: CreateSavingsGoalRequestDto) async throws -> SavingsGoalResponseDto {
+    public func fetchSavingsGoal(accountUid: String, savingsGoalUid: String) async throws -> SavingsGoalDto {
+        return try await performRequest(
+            path: "account/\(accountUid)/savings-goals/\(savingsGoalUid)",
+            method: .get,
+            parameters: nil as String?,
+            type: SavingsGoalDto.self,
+        )
+    }
+    
+    public func createSavingsGoal(accountUid: String, using request: CreateSavingsGoalRequestDto) async throws -> UpdateSavingsGoalResponseDto {
         return try await performRequest(
             path: "account/\(accountUid)/savings-goals",
             method: .put,
             parameters: request,
-            type: SavingsGoalResponseDto.self,
+            type: UpdateSavingsGoalResponseDto.self,
         )
     }
     
