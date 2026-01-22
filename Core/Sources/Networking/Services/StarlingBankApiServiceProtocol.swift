@@ -117,5 +117,5 @@ public protocol StarlingBankApiServiceProtocol {
     ///     - using: The `CurrencyAndAmountDto` that contains the round up amount to send to the space.
     /// - Throws: `ApiErrors` if there is a failure in the API request.
     /// - Returns: A `SavingsGoalTransferResponseDto` that contains the `transferUid` and `success` flag.
-    func sendToSavingsGoal(accountUid: String, savingsGoalUid: String, transferUid: String, using request: CurrencyAndAmountDto) async throws -> SavingsGoalTransferResponseDto
+    func sendToSavingsGoal(accountUid: String, savingsGoalUid: String, transferUid: String, using request: TopUpRequestDto) async throws -> SavingsGoalTransferResponseDto
 }

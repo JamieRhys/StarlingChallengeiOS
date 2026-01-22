@@ -120,7 +120,7 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         accountUid: String,
         savingsGoalUid: String,
         transferUid: String,
-        using request: CurrencyAndAmountDto
+        using request: TopUpRequestDto
     ) async throws -> SavingsGoalTransferResponseDto {
         return try await performRequest(
             path: "account/\(accountUid)/savings-goals/\(savingsGoalUid)/add-money/\(transferUid)",
