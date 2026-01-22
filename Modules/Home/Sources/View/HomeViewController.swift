@@ -169,7 +169,7 @@ final class HomeViewController: UIViewController {
         sendRoundUpAlertYesButton = UIAlertAction(
             title: "Yes",
             style: .default,
-            handler: { _ in /* TODO: Implement this */ }
+            handler: { _ in self.viewModel.sendRoundUpButtonTapTrigger.accept(()) }
         )
         sendRoundUpAlertYesButton.accessibilityIdentifier = AccessibilityIdentifiers.sendRoundUpAlertYesButton
         

@@ -61,6 +61,7 @@ final class HomeViewModel {
     private let topUpButtonTrigger = PublishRelay<Void>()
     private let quitAppButtonTrigger = PublishRelay<Void>()
     private let createNewGoalButtonTrigger = PublishRelay<Void>()
+    private let sendRoundUpButtonTrigger = PublishRelay<Void>()
     
     private var roundUpAmount: CurrencyAndAmount = CurrencyAndAmount(currency: CurrencyType.GBP, minorUnits: 0)
     
@@ -90,6 +91,12 @@ final class HomeViewModel {
         createNewGoalButtonTrigger
             .subscribe(onNext: { [weak self] in
                 self?.onCreateNewGoalButtonTap()
+            })
+            .disposed(by: disposeBag)
+        
+        sendRoundUpButtonTrigger
+            .subscribe(onNext: { [weak self] in
+                self?.onSendRoundUpButtonTap()
             })
             .disposed(by: disposeBag)
         
@@ -252,6 +259,10 @@ final class HomeViewModel {
             }
         }
     }
+    
+    private func onSendRoundUpButtonTap() {
+        Logger.statistics.debug("Send Round up button tapped")
+    }
 }
 
 extension HomeViewModel: HomeViewModelProtocol {
@@ -268,5 +279,6 @@ extension HomeViewModel: HomeViewModelProtocol {
     var topUpButtonTapTrigger: PublishRelay<Void> { topUpButtonTrigger }
     var quitAppButtonTapTrigger: PublishRelay<Void> { quitAppButtonTrigger }
     var createNewGoalButtonTapTrigger: PublishRelay<Void> { createNewGoalButtonTrigger }
+    var sendRoundUpButtonTapTrigger: PublishRelay<Void> { sendRoundUpButtonTrigger }
     var dateSelectedTrigger: PublishRelay<Date> { viewState.dateSelected }
 }
