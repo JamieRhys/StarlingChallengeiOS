@@ -16,4 +16,6 @@ protocol HomeRepositoryProtocol {
     func fetchSavingsGoal() async throws -> SavingsGoal
     
     func createSavingsGoal() async throws -> SavingsGoal
+    
+    func sendToSavingsGoal(amount: CurrencyAndAmount) async throws -> Bool
 }

@@ -913,4 +913,72 @@ final class HomeRepositoryTests: XCTestCase {
         }
     }
     
+// MARK: - Send to Savings Goal
+
+    func test_givenValidParams_whenSendingToSavingsGoal_thenExpectSuccess() async throws {
+        // Setup
+        let psoAccountHolder = RealmAccountHolder(
+            uuid: UUID(),
+            title: "Mr",
+            firstName: "Joe",
+            lastName: "Bloggs",
+            dateOfBirth: dateFormatter.date(from: "1980-01-01")!,
+            email: "joe.bloggs@example.com",
+            phone: "07900000001",
+            accountType: AccountHolderType.INDIVIDUAL.rawValue,
+            account: RealmAccount(
+                uuid: UUID(),
+                accountType: AccountType.PRIMARY.rawValue,
+                defaultCategory: UUID(),
+                currencyType: CurrencyType.GBP.rawValue,
+                createdAt: isoDateFormatter.date(from: "2025-08-17T21:00:11.853Z")!,
+                name: "",
+                feed: List<RealmFeedItem>(),
+                balance: RealmBalance(
+                    clearedBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    effectiveBalance: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                    pendingTransactions: RealmCurrencyAndAmount(
+                        currency: CurrencyType.GBP.rawValue,
+                        minorUnits: 400
+                    ),
+                ),
+                savingsGoal: nil
+            )
+        )
+        
+        let savingsGoalDto = SavingsGoalDto(
+            savingsGoalUid: UUID().uuidString,
+            name: "Test Savings Goal",
+            target: nil,
+            totalSaved: CurrencyAndAmountDto(currency: CurrencyType.GBP.toString(), minorUnits: 0),
+            savedPercentage: 0,
+            state: StateType.ACTIVE.toString(),
+        )
+        
+        let expected = true
+        
+        stub(mockPersistenceStore) { stub in
+            when(stub.fetch(any(RealmAccountHolder.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenReturn([psoAccountHolder])
+            when(stub.fetch(any(RealmSavingsGoal.Type.self), filter: isNil() as ParameterMatcher<NSPredicate?>)).thenReturn([])
+        }
+        
+        stub(mockApiService) { stub in
+            when(stub.fetchSavingsGoals(accountUid: any())).thenReturn(SavingsGoalResponseDto(savingsGoalList: [savingsGoalDto]))
+            when(stub.sendToSavingsGoal(accountUid: any(), savingsGoalUid: any(), transferUid: any(), using: any(TopUpRequestDto.self))).thenReturn(
+                SavingsGoalTransferResponseDto(transferUid: UUID().uuidString, success: true)
+            )
+        }
+        
+        // When
+        let actual = try await sut.sendToSavingsGoal(amount: CurrencyAndAmount(currency: CurrencyType.GBP, minorUnits: 100))
+        
+        // Then and Verify
+        XCTAssertEqual(actual, expected)
+    }
 }

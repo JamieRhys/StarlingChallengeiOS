@@ -111,17 +111,9 @@ final class HomeRepository: HomeRepositoryProtocol {
                 // created.
                 let psoAccountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil)
                 
-                let accountUid = try {
-                    if let psoAccountHolder = psoAccountHolder.first {
-                        let accountHolder = try AccountHolderMapper.toDomain(object: psoAccountHolder)
-                        
-                        return accountHolder.account.accountUid
-                    } else {
-                        throw RepositoryErrors.missingAccountInformationError
-                    }
-                }()
+                let accountUid = try fetchAccountUid().uuidString
                 
-                let savingsGoalResponseDto = try await apiService.fetchSavingsGoals(accountUid: accountUid.uuidString)
+                let savingsGoalResponseDto = try await apiService.fetchSavingsGoals(accountUid: accountUid)
                 
                 if savingsGoalResponseDto.savingsGoalList.isEmpty {
                     // Throw missing account information error to let the caller know that a savings space needs to be
@@ -151,14 +143,8 @@ final class HomeRepository: HomeRepositoryProtocol {
     
     public func createSavingsGoal() async throws -> SavingsGoal {
         do {
-            // Grab
-            let accountUid = try {
-                if let psoAccountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil).first {
-                    return try AccountHolderMapper.toDomain(object: psoAccountHolder).account.accountUid.uuidString
-                } else {
-                    throw RepositoryErrors.parsingError
-                }
-            }()
+            // Grab the account uid from the database.
+            let accountUid = try fetchAccountUid().uuidString
             
              // TODO: The following could be improved on by allowing the user to customise things like the space name and so on.
             let response = try await apiService.createSavingsGoal(
@@ -189,6 +175,31 @@ final class HomeRepository: HomeRepositoryProtocol {
             } else {
                 throw RepositoryErrors.badRequestError
             }
+        } catch let error {
+            throw mapToRepositoryErrors(error)
+        }
+    }
+    
+    public func sendToSavingsGoal(amount: CurrencyAndAmount) async throws -> Bool {
+        do {
+            let accountUid = try fetchAccountUid().uuidString
+            
+            let savingsGoalUid = try await fetchSavingsGoal().savingsGoalUid.uuidString
+            
+            let request = TopUpRequestDto(
+                amount: CurrencyAndAmountDto(
+                    currency: amount.currency.toString(),
+                    minorUnits: amount.minorUnits,
+                ),
+                reference: "Top up savings goal",
+            )
+            
+            return try await apiService.sendToSavingsGoal(
+                accountUid: accountUid,
+                savingsGoalUid: savingsGoalUid,
+                transferUid: UUID().uuidString,
+                using: request
+            ).success
         } catch let error {
             throw mapToRepositoryErrors(error)
         }
@@ -228,5 +239,15 @@ final class HomeRepository: HomeRepositoryProtocol {
         }
         
         return .internalError
+    }
+    
+    private func fetchAccountUid() throws -> UUID {
+        return try {
+           if let psoAccountHolder = try persistenceStore.fetch(RealmAccountHolder.self, filter: nil).first {
+               return try AccountHolderMapper.toDomain(object: psoAccountHolder).account.accountUid
+           } else {
+               throw RepositoryErrors.parsingError
+           }
+       }()
     }
 }
