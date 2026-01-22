@@ -27,6 +27,7 @@ enum TertiaryBalanceType: Equatable {
 enum AlertDialogType: Equatable {
     case none
     case createGoal
+    case transferComplete(sendAmount: String, goalName: String, totalAmount: String)
     case sendRoundUp(amount: String, goalName: String)
     case failureAlert(String)
     
@@ -35,6 +36,7 @@ enum AlertDialogType: Equatable {
             case (.none, .none): return true
             case (.createGoal, .createGoal): return true
             case (.sendRoundUp(let a, let aName), .sendRoundUp(let b, let bName)) where a == b && aName == bName: return true
+            case (.transferComplete(let a, let aName, let aTotal), .transferComplete(let b, let bName, let bTotal)) where a == b && aName == bName && aTotal == bTotal: return true
             case (.failureAlert(let a), .failureAlert(let b)) where a == b: return true
             default: return false
         }
@@ -249,19 +251,38 @@ final class HomeViewModel {
                     )
                 )
             } catch let error as RepositoryErrors {
-                switch error {
-                    case .badRequestError:
-                        // TODO: Do something with this.
-                        Logger.statistics.error("Do something with this error like show an alert.")
-                    default:
-                        viewState.showAlert.accept(.failureAlert(error.localizedDescription))
-                }
+                viewState.showAlert.accept(.failureAlert(error.localizedDescription))
             }
         }
     }
     
     private func onSendRoundUpButtonTap() {
         Logger.statistics.debug("Send Round up button tapped")
+        
+        Task {
+            do {
+                let result = try await repository.sendToSavingsGoal(amount: roundUpAmount)
+                
+                if result {
+                    let savingsGoal = try await repository.fetchSavingsGoal()
+                    
+                    Logger.statistics.info("Successfully sent the amount of \(roundUpAmount.formattedBalance) to \(savingsGoal.name). There is now a total of \(savingsGoal.totalSaved.formattedBalance).")
+                    
+                    viewState.showAlert.accept(
+                        .transferComplete(
+                            sendAmount: roundUpAmount.formattedBalance,
+                            goalName: savingsGoal.name,
+                            totalAmount: savingsGoal.totalSaved.formattedBalance,
+                        )
+                    )
+                } else {
+                    Logger.statistics.warning("Unable to send the amount of \(self.roundUpAmount.formattedBalance) to the space.")
+                    viewState.showAlert.accept(.failureAlert("Unable to send the amount of \(self.roundUpAmount.formattedBalance) to the space."))
+                }
+            } catch let error as RepositoryErrors {
+                viewState.showAlert.accept(.failureAlert(error.localizedDescription))
+            }
+        }
     }
 }
 
