@@ -23,10 +23,13 @@ final class HomeViewController: UIViewController {
         
         public static let failureAlert = "\(base).alert.failure"
         public static let createNewGoalAlert = "\(base).alert.createNewGoal"
+        public static let sendRoundUpAlert = "\(base).alert.sendRoundUp"
         
         public static let failureAlertDismissButton = "\(failureAlert).button.dismiss"
         public static let createNewGoalAlertDismissButton = "\(createNewGoalAlert).button.dismiss"
         public static let createNewGoalAlertYesButton = "\(createNewGoalAlert).button.yes"
+        public static let sendRoundUpAlertDismissButton = "\(sendRoundUpAlert).button.dismiss"
+        public static let sendRoundUpAlertYesButton = "\(sendRoundUpAlert).button.yes"
     }
     
     
@@ -65,6 +68,19 @@ final class HomeViewController: UIViewController {
         )
         
         alert.view.accessibilityIdentifier = AccessibilityIdentifiers.createNewGoalAlert
+        
+        return alert
+    }()
+    private var sendRoundUpAlertDismissButton: UIAlertAction!
+    private var sendRoundUpAlertYesButton: UIAlertAction!
+    private let sendRoundUpAlert: UIAlertController = {
+        let alert = UIAlertController(
+            title: "Round up available",
+            message: "",
+            preferredStyle: .alert
+        )
+        
+        alert.view.accessibilityIdentifier = AccessibilityIdentifiers.sendRoundUpAlert
         
         return alert
     }()
@@ -143,6 +159,23 @@ final class HomeViewController: UIViewController {
         
         // Add the action button to the failure alert dialog
         failureAlert.addAction(failureAlertDismissButton)
+        
+        sendRoundUpAlertDismissButton = UIAlertAction(
+            title: "No",
+            style: .cancel,
+            handler: { _ in self.sendRoundUpAlert.dismiss(animated: true) }
+        )
+        sendRoundUpAlertDismissButton.accessibilityIdentifier = AccessibilityIdentifiers.sendRoundUpAlertDismissButton
+        sendRoundUpAlertYesButton = UIAlertAction(
+            title: "Yes",
+            style: .default,
+            handler: { _ in /* TODO: Implement this */ }
+        )
+        sendRoundUpAlertYesButton.accessibilityIdentifier = AccessibilityIdentifiers.sendRoundUpAlertYesButton
+        
+        // Add the above actions buttons to the send round up alert dialog
+        sendRoundUpAlert.addAction(sendRoundUpAlertDismissButton)
+        sendRoundUpAlert.addAction(sendRoundUpAlertYesButton)
     }
     
 // MARK: - Binding Configuration
@@ -211,6 +244,9 @@ final class HomeViewController: UIViewController {
                 switch alert {
                     case .createGoal:
                         self.present(self.createNewGoalAlert, animated: true)
+                    case .sendRoundUp(let amount, let goalName):
+                        self.sendRoundUpAlert.message = "Would you like to send \(amount) to \(goalName)?"
+                        self.present(self.sendRoundUpAlert, animated: true)
                     case .failureAlert(let description):
                         self.failureAlert.message = description
                         self.present(self.failureAlert, animated: true)
