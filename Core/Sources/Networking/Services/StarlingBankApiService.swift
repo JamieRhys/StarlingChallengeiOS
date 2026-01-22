@@ -116,6 +116,20 @@ public final class StarlingBankApiService: StarlingBankApiServiceProtocol {
         )
     }
     
+    public func sendToSavingsGoal(
+        accountUid: String,
+        savingsGoalUid: String,
+        transferUid: String,
+        using request: CurrencyAndAmountDto
+    ) async throws -> SavingsGoalTransferResponseDto {
+        return try await performRequest(
+            path: "account/\(accountUid)/savings-goals/\(savingsGoalUid)/add-money/\(transferUid)",
+            method: .put,
+            parameters: request,
+            type: SavingsGoalTransferResponseDto.self,
+        )
+    }
+    
 // MARK: - Perform Request Utility
     
     func performRequest<T: Codable, R: Encodable>(
