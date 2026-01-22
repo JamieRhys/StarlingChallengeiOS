@@ -24,12 +24,14 @@ final class HomeViewController: UIViewController {
         public static let failureAlert = "\(base).alert.failure"
         public static let createNewGoalAlert = "\(base).alert.createNewGoal"
         public static let sendRoundUpAlert = "\(base).alert.sendRoundUp"
+        public static let topUpConfirmationAlert = "\(base).alert.topUpConfirmation"
         
         public static let failureAlertDismissButton = "\(failureAlert).button.dismiss"
         public static let createNewGoalAlertDismissButton = "\(createNewGoalAlert).button.dismiss"
         public static let createNewGoalAlertYesButton = "\(createNewGoalAlert).button.yes"
         public static let sendRoundUpAlertDismissButton = "\(sendRoundUpAlert).button.dismiss"
         public static let sendRoundUpAlertYesButton = "\(sendRoundUpAlert).button.yes"
+        public static let topUpConfirmationDismissButton = "\(topUpConfirmationAlert).button.dismiss"
     }
     
     
@@ -81,6 +83,18 @@ final class HomeViewController: UIViewController {
         )
         
         alert.view.accessibilityIdentifier = AccessibilityIdentifiers.sendRoundUpAlert
+        
+        return alert
+    }()
+    private var topUpConfirmationDismissButton: UIAlertAction!
+    private let topUpConfirmationAlert: UIAlertController = {
+        let alert = UIAlertController(
+            title: "Top up successful!",
+            message: "",
+            preferredStyle: .alert
+        )
+        
+        alert.view.accessibilityIdentifier = AccessibilityIdentifiers.topUpConfirmationAlert
         
         return alert
     }()
@@ -176,6 +190,13 @@ final class HomeViewController: UIViewController {
         // Add the above actions buttons to the send round up alert dialog
         sendRoundUpAlert.addAction(sendRoundUpAlertDismissButton)
         sendRoundUpAlert.addAction(sendRoundUpAlertYesButton)
+        
+        topUpConfirmationDismissButton = UIAlertAction(
+            title: "OK",
+            style: .default,
+            handler: { _ in self.topUpConfirmationAlert.dismiss(animated: true) }
+        )
+        topUpConfirmationAlert.addAction(topUpConfirmationDismissButton)
     }
     
 // MARK: - Binding Configuration
@@ -247,6 +268,9 @@ final class HomeViewController: UIViewController {
                     case .sendRoundUp(let amount, let goalName):
                         self.sendRoundUpAlert.message = "Would you like to send \(amount) to \(goalName)?"
                         self.present(self.sendRoundUpAlert, animated: true)
+                    case .transferComplete(let sendAmount, let goalName, let totalAmount):
+                        self.topUpConfirmationAlert.message = "Successfully sent the amount of \(sendAmount) to \(goalName). There is now a total of \(totalAmount)."
+                        self.present(self.topUpConfirmationAlert, animated: true)
                     case .failureAlert(let description):
                         self.failureAlert.message = description
                         self.present(self.failureAlert, animated: true)
