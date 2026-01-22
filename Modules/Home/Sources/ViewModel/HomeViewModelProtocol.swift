@@ -23,6 +23,7 @@ protocol HomeViewModelProtocol {
     var topUpButtonTapTrigger: PublishRelay<Void> { get }
     var quitAppButtonTapTrigger: PublishRelay<Void> { get }
     var createNewGoalButtonTapTrigger: PublishRelay<Void> { get }
+    var sendRoundUpButtonTapTrigger: PublishRelay<Void> { get }
     var dateSelectedTrigger: PublishRelay<Date> { get }
 }
 
