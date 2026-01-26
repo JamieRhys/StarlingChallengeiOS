@@ -38,3 +38,16 @@ This project is designed for iOS and has been created using MacOS. As such a Mac
 ## The Challenge
 
 At Starling Bank, as part of the interview process, they "take home test" which consists of a design brief with brief instructions of what they want you to acheive. For this, challenge, they want me to implement a "Round-Up" feature using the Starling Bank API that is available to all customers and partners. The feature consists of taking all transactions in a given week and round them up to the nearest pound. As an example, they give the customer spending £4.35, £5.20 and £0.87, giving a total of £1.58. The total amount should then be transferred to the "Round-Up" saving space.
+
+## In Action!
+Here's a video of the app in action. It shows what happens when there is no space created and then when a space exists already.
+
+https://github.com/user-attachments/assets/7cfd34a1-20f9-4dc1-8a33-a8086b010b0a
+
+https://github.com/user-attachments/assets/75f19198-1357-40e0-baef-d874f33b67cf
+
+Here's the result in the API portal:
+
+| Before | After |
+:--- | :--- |
+| <img width="617" height="398" alt="Screenshot 2026-01-26 at 22 19 22" src="https://github.com/user-attachments/assets/3970921f-bb30-4444-aea6-1fe238171e8b" /> | <img width="644" height="459" alt="Screenshot 2026-01-26 at 22 19 37" src="https://github.com/user-attachments/assets/4ed03374-2d39-4b5d-b1ba-0c6c24e40c64" /> |
