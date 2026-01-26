@@ -15,8 +15,11 @@ import Core
 class TransactionListCollectionView: UIView {
     private var collectionView: UICollectionView!
     private let disposeBag = DisposeBag()
-    
-    
+    var refreshControl: UIRefreshControl
+    var refreshPull: ControlEvent<Void> {
+        Logger.statistics.info("Refreshing requested.")
+        return refreshControl.rx.controlEvent(.valueChanged)
+    }
     
     // Internal relay to handle the data stream
     private lazy var dataSource = UICollectionViewDiffableDataSource<Int, TransactionItem>(collectionView: collectionView) { collectionView, indexPath, item in
@@ -26,7 +29,10 @@ class TransactionListCollectionView: UIView {
     }
     
     init(_ frame: CGRect = .zero, accessibilityIdentifier: String) {
+        self.refreshControl = UIRefreshControl()
+        
         super.init(frame: frame)
+        
         self.accessibilityIdentifier = accessibilityIdentifier
         setupCollectionView()
     }
@@ -38,6 +44,9 @@ class TransactionListCollectionView: UIView {
         let layout = UICollectionViewCompositionalLayout.list(using: config)
         
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collectionView.scrollsToTop = true
+        collectionView.alwaysBounceVertical = true
+        collectionView.addSubview(refreshControl)
         addSubview(collectionView)
         
         collectionView.snp.makeConstraints { make in

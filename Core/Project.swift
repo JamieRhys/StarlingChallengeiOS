@@ -18,7 +18,6 @@ let project = Project(
             ],
             dependencies: [
                 .external(name: "Alamofire"),
-                .external(name: "Cuckoo"),
                 .external(name: "RealmSwift"),
                 .external(name: "Realm"),
             ]

@@ -19,12 +19,14 @@ protocol HomeViewModelProtocol {
     var tertiaryBalance: Driver<TertiaryBalanceType> { get }
     var transactionList: Driver<[TransactionItem]> { get }
     var selectedWeekRange: Driver<String> { get }
+    var isRefreshing: Driver<Bool> { get }
     
     var topUpButtonTapTrigger: PublishRelay<Void> { get }
     var quitAppButtonTapTrigger: PublishRelay<Void> { get }
     var createNewGoalButtonTapTrigger: PublishRelay<Void> { get }
     var sendRoundUpButtonTapTrigger: PublishRelay<Void> { get }
     var dateSelectedTrigger: PublishRelay<Date> { get }
+    var refreshTransactionsListPullTrigger: PublishRelay<Void> { get }
 }
 
 

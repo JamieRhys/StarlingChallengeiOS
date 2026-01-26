@@ -57,6 +57,7 @@ final class HomeViewModel {
         let transactionList = BehaviorRelay<[TransactionItem]>(value: [])
         let dateSelected = PublishRelay<Date>()
         let selectedWeekRange = BehaviorRelay<String>(value: "")
+        let isRefreshing = BehaviorRelay<Bool>(value: false)
     }
     
     private let viewState = ViewState()
@@ -64,15 +65,16 @@ final class HomeViewModel {
     private let quitAppButtonTrigger = PublishRelay<Void>()
     private let createNewGoalButtonTrigger = PublishRelay<Void>()
     private let sendRoundUpButtonTrigger = PublishRelay<Void>()
+    private let refreshTransactionsListTrigger = PublishRelay<Void>()
     
     private var roundUpAmount: CurrencyAndAmount = CurrencyAndAmount(currency: CurrencyType.GBP, minorUnits: 0)
+    private var selectedDateRange = TransactionDateRange(minDate: Date(), maxDate: Date())
     
     init(
         repository: HomeRepositoryProtocol,
     ) {
         self.repository = repository
         self.disposeBag = DisposeBag()
-        
         setupBindings()
         loadData()
     }
@@ -102,6 +104,12 @@ final class HomeViewModel {
             })
             .disposed(by: disposeBag)
         
+        refreshTransactionsListTrigger
+            .subscribe(onNext: { [weak self] in
+                self?.onPulldownToRefresh()
+            })
+            .disposed(by: disposeBag)
+        
         viewState
             .dateSelected
             .map { [weak self] range in
@@ -117,13 +125,9 @@ final class HomeViewModel {
                 // Fetch the new transaction data using the new date range.
                 Task {
                     do {
-                        let transactions = try await self.repository.fetchSettledTransactionsBetween(
-                            minDate: range.minDate,
-                            maxDate: range.maxDate
-                        )
+                        self.selectedDateRange = range
                         
-                        // Map to UI items and update the list
-                        self.viewState.transactionList.accept(transactions.map { item in item.convertToTransactionItem() })
+                        let transactions = try await self.refreshTransactionsList()
                         
                         // Update the round up label if there are any eligible transactions available.
                         self.updateTertiaryBalance(feedItems: transactions)
@@ -162,6 +166,18 @@ final class HomeViewModel {
         }
     }
     
+    private func refreshTransactionsList() async throws -> [FeedItem] {
+        let transactions = try await self.repository.fetchSettledTransactionsBetween(
+            minDate: self.selectedDateRange.minDate,
+            maxDate: self.selectedDateRange.maxDate
+        )
+        
+        // Map to UI items and update the list
+        self.viewState.transactionList.accept(transactions.map { item in item.convertToTransactionItem() })
+        
+        return transactions
+    }
+    
     private func updateTertiaryBalance(feedItems: [FeedItem]) {
         // Calculates the round up amount (if present). Zero if not.
         roundUpAmount = CurrencyAndAmount.roundUpAmount(feedItems: feedItems)
@@ -188,6 +204,7 @@ final class HomeViewModel {
         return TransactionDateRange(minDate: startOfWeek, maxDate: endOfWeek)
     }
     
+    // TODO: move into an extension for TransactionDateRange.
     private func formatRangeForDisplay(from dateRange: TransactionDateRange) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "d MMM"
@@ -284,6 +301,19 @@ final class HomeViewModel {
             }
         }
     }
+    
+    private func onPulldownToRefresh() {
+        viewState.isRefreshing.accept(true)
+        
+        Task {
+            defer { viewState.isRefreshing.accept(false) } // To ensure that the refresh stops even on error.
+            
+            do {
+                let _ = try await refreshTransactionsList()
+                
+            }
+        }
+    }
 }
 
 extension HomeViewModel: HomeViewModelProtocol {
@@ -296,10 +326,12 @@ extension HomeViewModel: HomeViewModelProtocol {
     var tertiaryBalance: Driver<TertiaryBalanceType> { viewState.tertiaryBalance.asDriver() }
     var transactionList: Driver<[TransactionItem]> { viewState.transactionList.asDriver() }
     var selectedWeekRange: Driver<String> { viewState.selectedWeekRange.asDriver() }
+    var isRefreshing: Driver<Bool> { viewState.isRefreshing.asDriver() }
     
     var topUpButtonTapTrigger: PublishRelay<Void> { topUpButtonTrigger }
     var quitAppButtonTapTrigger: PublishRelay<Void> { quitAppButtonTrigger }
     var createNewGoalButtonTapTrigger: PublishRelay<Void> { createNewGoalButtonTrigger }
     var sendRoundUpButtonTapTrigger: PublishRelay<Void> { sendRoundUpButtonTrigger }
     var dateSelectedTrigger: PublishRelay<Date> { viewState.dateSelected }
+    var refreshTransactionsListPullTrigger: PublishRelay<Void> { refreshTransactionsListTrigger }
 }

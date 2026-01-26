@@ -124,6 +124,7 @@ final class HomeViewController: UIViewController {
     private func setupUi() {
         view.addSubview(headerView)
         view.addSubview(weekPicker)
+        
         view.addSubview(transactionList)
         
         setupAlerts()
@@ -237,25 +238,6 @@ final class HomeViewController: UIViewController {
             })
             .disposed(by: disposeBag)
         
-        transactionList.bind(to: viewModel.transactionList.asObservable())
-        
-        headerView
-            .roundUpTopUpButtonTap
-            .bind(to: viewModel.topUpButtonTapTrigger)
-            .disposed(by: disposeBag)
-        
-        weekPicker
-            .dateChanged
-            .bind(to: viewModel.dateSelectedTrigger)
-            .disposed(by: disposeBag)
-        
-        viewModel
-            .selectedWeekRange
-            .drive(onNext: { [weak self] rangeString in
-                self?.weekPicker.updateRangeText(rangeString)
-            })
-            .disposed(by: disposeBag)
-        
         viewModel
             .showAlert
             .drive(onNext: { [weak self] alert in
@@ -276,6 +258,38 @@ final class HomeViewController: UIViewController {
                         self.present(self.failureAlert, animated: true)
                     default: break
                 }
+            })
+            .disposed(by: disposeBag)
+        
+        viewModel
+            .isRefreshing
+            .drive(transactionList.refreshControl.rx.isRefreshing)
+            .disposed(by: disposeBag)
+        
+        bindTriggers()
+    }
+    
+    private func bindTriggers() {
+        transactionList.bind(to: viewModel.transactionList.asObservable())
+        transactionList
+            .refreshPull
+            .bind(to: viewModel.refreshTransactionsListPullTrigger)
+            .disposed(by: disposeBag)
+        
+        headerView
+            .roundUpTopUpButtonTap
+            .bind(to: viewModel.topUpButtonTapTrigger)
+            .disposed(by: disposeBag)
+        
+        weekPicker
+            .dateChanged
+            .bind(to: viewModel.dateSelectedTrigger)
+            .disposed(by: disposeBag)
+        
+        viewModel
+            .selectedWeekRange
+            .drive(onNext: { [weak self] rangeString in
+                self?.weekPicker.updateRangeText(rangeString)
             })
             .disposed(by: disposeBag)
     }
